@@ -41,9 +41,9 @@ type Game = 'arena' | 'astral' | 'mtgo' | 'paper' | 'sega';
 type ImageStatus = 'highres_scan' | 'lowres' | 'missing' | 'placeholder';
 
 interface Preview {
-	previewed_at: Date;
-	source: string;
-	source_uri: string;
+	previewed_at?: Nullable<Date>;
+	source?: Nullable<string>;
+	source_uri?: Nullable<string>;
 }
 
 interface Prices {
@@ -126,7 +126,7 @@ interface CardPrint {
 	image_status: ImageStatus;
 	image_uris?: Nullable<ImageUris>;
 	oversized: boolean;
-	preview: Preview;
+	preview?: Preview;
 	prices: Prices;
 	printed_name?: Nullable<string>;
 	printed_text?: Nullable<string>;
