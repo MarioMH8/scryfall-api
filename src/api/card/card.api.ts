@@ -81,7 +81,7 @@ class CardApi {
 		});
 	}
 
-	public async bySet(set: string, collectorNumber: number, lang?: string): Promise<Card | undefined> {
+	public async bySet(set: string, collectorNumber: number | string, lang?: string): Promise<Card | undefined> {
 		const path = ['cards', set, collectorNumber];
 		if (lang) {
 			path.push(lang);

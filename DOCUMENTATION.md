@@ -13,7 +13,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Cards.byMultiverseId(id: number): Promise<Card | undefined>;` ](#cardsbymultiverseidid-number-promisecard--undefined)
     - [`Cards.byName(name: string, fuzzy = false): Promise<Card | undefined>;`](#cardsbynamename-string-set-string-fuzzy--false-promisecard--undefined)
     - [`Cards.byName(name: string, set?: string, fuzzy = false): Promise<Card | undefined>;`](#cardsbynamename-string-set-string-fuzzy--false-promisecard--undefined)
-    - [`Cards.bySet(code: string, collectorId: number, lang?: string): Promise<Card | undefined>;`](#cardsbysetsetcode-string-collectornumber-number-lang-string-promisecard--undefined)
+    - [`Cards.bySet(setCode: string, collectorNumber: string | number, lang?: string): Promise<Card | undefined>;`](#cardsbysetsetcode-string-collectornumber-string--number-lang-string-promisecard--undefined)
     - [`Cards.byTcgPlayerId(id: number): Promise<Card | undefined>;` ](#cardsbytcgplayeridid-number-promisecard--undefined)
     - [`Cards.collection(...collection: CardIdentifier[]): Promise<Card[]>;`](#cardscollectioncollection-cardidentifier-promisecard)
     - [`Cards.random(id: number): Promise<Card | undefined>;` ](#cardsrandomid-number-promisecard--undefined)
@@ -139,16 +139,18 @@ Cards.byName('Loxodon Warhammer', 'MRD').then(result => console.log(result.name,
 Cards.byName('Warhammer', 'MRD', true).then(result => console.log(result.name, result.set)); // Loxodon Warhammer, mrd
 ```
 
-### `Cards.bySet(setCode: string, collectorNumber: number, lang?: string): Promise<Card | undefined>;`
+### `Cards.bySet(setCode: string, collectorNumber: string | number, lang?: string): Promise<Card | undefined>;`
 
-Gets a card based on its set and collector id. You can use the optional `lang` argument to get cards in another
-language. See the [Scryfall Documentation for a list of all languages](https://scryfall.com/docs/api/languages).
+Gets a card based on its set and collector id. Collector numbers are not always numeric, so both strings and numbers
+are accepted. You can use the optional `lang` argument to get cards in another language. See the
+[Scryfall Documentation for a list of all languages](https://scryfall.com/docs/api/languages).
 
 ```ts
 import { Cards } from 'scryfall-api';
 
 Cards.bySet('dgm', 22).then(result => console.log(`${result.name}, ${result.printed_name}`)); // Blood Scrivener, undefined
 Cards.bySet('dgm', 22, 'ja').then(result => console.log(`${result.name}, ${result.printed_name}`)); // Blood Scrivener, 血の公証人
+Cards.bySet('plst', 'ARB-1').then(result => console.log(result.name)); // Ardent Plea
 ```
 
 ### `Cards.byTcgPlayerId(id: number): Promise<Card | undefined>;`
