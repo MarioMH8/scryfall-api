@@ -111,7 +111,7 @@ describe('fetcher headers', () => {
 		expect(headers.get('user-agent')).toBe(defaultUserAgent);
 	});
 
-	it('sets Accept explicitly instead of relying on the runtime default', async () => {
+	it('gives the instance User-Agent precedence over the global one', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
 		const fetcher = createFetcher({
@@ -119,11 +119,12 @@ describe('fetcher headers', () => {
 			maxRequestsPerSecond: 2,
 			now: clock.now,
 			sleep: clock.sleep,
+			userAgent: 'MyApp/1.2.3',
 		});
 
+		setUserAgent('Other/2.0');
 		await fetcher('cards/search');
 
-		expect(inits[0]?.headers).toBeDefined();
-		expect(headersOf(inits[0]).get('accept')).not.toBe('*/*');
+		expect(headersOf(inits[0]).get('user-agent')).toBe('MyApp/1.2.3');
 	});
 });
