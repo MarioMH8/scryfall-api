@@ -46,6 +46,8 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Catalog.toughnesses(): Promise<string[]>;`](#catalogtoughnesses-promisestring)
     - [`Catalog.watermarks(): Promise<string[]>;` ](#catalogwatermarks-promisestring)
     - [`Catalog.wordBank(): Promise<string[]>;`](#catalogwordbank-promisestring)
+- [Configuration](#configuration)
+    - [User-Agent](#user-agent)
 
 ## Cards
 - Full documentation [here](https://scryfall.com/docs/api/cards).
@@ -490,4 +492,32 @@ Catalog.loyalties().then(result => console.log(result.lenh)); // 9
 import { Catalog } from 'scryfall-api';
 
 Catalog.watermarks().then(result => console.log(result.lenh)); // 50
+```
+
+## Configuration
+
+### User-Agent
+
+Scryfall requires every request to identify the application that makes it. The library sends
+`scryfall-api/<version>` by default, together with `Accept: application/json`, so requests are valid out of the box.
+If you ship an application on top of this library, identify it with your own value:
+
+```ts
+import { setUserAgent } from 'scryfall-api';
+
+setUserAgent('MyApp/1.2.3 (+https://example.com)');
+```
+
+`setUserAgent` applies to every request made afterwards, including the fetchers that the `Cards`, `Sets`, `Rulings`,
+`Symbology` and `Catalog` modules created when they were imported.
+
+When you build your own fetcher with `createFetcher`, you can also set the value per instance. The instance option
+takes precedence over the global one:
+
+```ts
+import { createFetcher } from 'scryfall-api';
+
+const fetcher = createFetcher({ userAgent: 'MyApp/1.2.3 (+https://example.com)' });
+
+const card = await fetcher('cards/9ea8179a-d3c9-4cdc-a5b5-68cc73279050');
 ```

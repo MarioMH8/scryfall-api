@@ -4,6 +4,7 @@ import createDebounceFetcher from './debounce.fetcher';
 import type { FetcherParams as FetcherParameters } from './fetcher.parameters';
 import type { FetcherType } from './fetcher.type';
 import createRetryFetcher from './retry.fetcher';
+import { getUserAgent } from './user-agent';
 
 const scryfallEndpoint = 'https://api.scryfall.com';
 
@@ -31,6 +32,7 @@ interface CreateFetcherOptions {
 	maxRequestsPerSecond?: number | undefined;
 	now?: (() => number) | undefined;
 	sleep?: ((milliseconds: number) => Promise<void>) | undefined;
+	userAgent?: string | undefined;
 }
 
 // Every request counts against Scryfall's global limit, so this fetcher is shared by all endpoints
@@ -43,6 +45,7 @@ function createFetcher({
 	maxRequestsPerSecond = defaultRequestsPerSecond,
 	now,
 	sleep,
+	userAgent,
 }: CreateFetcherOptions = {}): TFetcher {
 	const globalFetch = fetchFunction
 		? createDebounceFetcher(fetchFunction, { maxRequestsPerSecond: defaultRequestsPerSecond, now, sleep })
@@ -75,14 +78,18 @@ function createFetcher({
 		}
 
 		try {
+			// Resolved per request so a global setUserAgent also reaches fetchers created earlier
+			const headers: Record<string, string> = {
+				Accept: 'application/json',
+				'User-Agent': userAgent ?? getUserAgent(),
+			};
 			const init: RequestInit = {
+				headers,
 				method: body ? 'POST' : 'GET',
 			};
 			if (body) {
 				init.body = JSON.stringify(body);
-				init.headers = {
-					'Content-Type': 'application/json',
-				};
+				headers['Content-Type'] = 'application/json';
 			}
 			const response = await simpleFetcher(url, init);
 
