@@ -45,8 +45,8 @@ interface Legalities {
 	alchemy: Legality;
 	brawl: Legality;
 	commander: Legality;
+	competitivebrawl: Legality;
 	duel: Legality;
-	explorer: Legality;
 	future: Legality;
 	gladiator: Legality;
 	historic: Legality;
@@ -63,6 +63,7 @@ interface Legalities {
 	standard: Legality;
 	standardbrawl: Legality;
 	timeless: Legality;
+	tlr: Legality;
 	vintage: Legality;
 }
 
