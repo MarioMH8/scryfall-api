@@ -12,6 +12,7 @@ jobs:
     name: Prepare
     permissions:
       contents: write
+      packages: read
       pull-requests: write
     uses: hexadrop/github-workflows/.github/workflows/release-prepare.yml@v1.13.0
     with:
