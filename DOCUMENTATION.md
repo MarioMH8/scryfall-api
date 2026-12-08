@@ -19,6 +19,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Cards.collection(...collection: CardIdentifier[]): Promise<Card[]>;`](#cardscollectioncollection-cardidentifier-promisecard)
     - [`Cards.random(id: number): Promise<Card | undefined>;` ](#cardsrandomid-number-promisecard--undefined)
     - [`Cards.search(query: string, options?: SearchOptions | number): MagicPageResult<Card, Cards>;` ](#cardssearchquery-string-options-searchoptions--number-magicpageresultcard-cards)
+    - [`Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`](#cardsmanifestoptions-manifestoptions-promiselistresponsemanifestentry)
 - [Sets](#sets)
     - [`Sets.all(): Promise<Set[]>;` ](#setsall-promiseset)
     - [`Sets.byCode(code: string): Promise<Set>;` ](#setsbycodecode-string-promiseset)
@@ -285,6 +286,50 @@ const result1 = await Cards.search('type:planeswalker').get(200); // result.lent
 // Get 300 cards starting on page 13
 const result2 = await Cards.search('type:planeswalker', 13).get(300); // result.lenth === 300
 ```
+
+### `Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`
+
+Returns one page of the [card manifest](https://scryfall.com/docs/api/cards/manifest): a lightweight index of every
+print Scryfall knows about, without the full card payload.
+
+The entries of the manifest are **not** `Card` objects. Each one is a `ManifestEntry` and only carries the identity and
+the timestamps of a print, so there are no card faces, prices or legalities:
+
+| Field              | Type             | Notes                                                  |
+| ------------------ | ---------------- | ------------------------------------------------------ |
+| `id`               | `string`         | Scryfall ID of the print.                              |
+| `oracle_id`        | `string`         | Scryfall ID of the card, shared by every print of it.  |
+| `name`             | `string`         | Name of the card.                                      |
+| `set_code`         | `string`         | Code of the set the print belongs to.                  |
+| `collector_number` | `string`         | Collector number of the print inside its set.          |
+| `lang`             | `CardLanguage`   | Language of the print.                                 |
+| `created_at`       | `string \| null` | Date the print was added to Scryfall, or `null`.       |
+| `data_updated_at`  | `string \| null` | Date the print data last changed, or `null`.           |
+| `image_updated_at` | `string`         | ISO 8601 timestamp with time of the last image update. |
+
+A page holds up to 15,000 entries, and the response tells you whether there are more pages through `has_more` and
+`next_page`:
+
+```ts
+import { Cards } from 'scryfall-api';
+
+const page = await Cards.manifest({ page: 1 });
+
+console.log(page.total_cards); // 120283
+console.log(page.data.length); // 15000
+console.log(page.has_more); // true
+console.log(page.data[0]?.set_code); // pf27
+```
+
+The options are:
+
+- `lang?: string;` only returns prints of that language.
+- `order?: 'released' | 'imageupdated';` sorts the entries by release date (the default) or by image update date.
+- `page?: number;` the page to retrieve, starting at 1.
+
+> [!WARNING]
+> This endpoint allows **10 requests per minute**, so this method waits 6 seconds between requests. Walking the whole
+> manifest takes several minutes by design; cache the pages you need instead of re-fetching them.
 
 ## Sets
 
