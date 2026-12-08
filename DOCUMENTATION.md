@@ -46,6 +46,13 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Catalog.toughnesses(): Promise<string[]>;`](#catalogtoughnesses-promisestring)
     - [`Catalog.watermarks(): Promise<string[]>;` ](#catalogwatermarks-promisestring)
     - [`Catalog.wordBank(): Promise<string[]>;`](#catalogwordbank-promisestring)
+- [Bulk Data](#bulk-data)
+    - [`BulkDataApi.all(): Promise<BulkData[]>;` ](#bulkdataapiall-promisebulkdata)
+    - [`BulkDataApi.byId(id: string): Promise<BulkData | undefined>;` ](#bulkdataapibyidid-string-promisebulkdata--undefined)
+    - [`BulkDataApi.byType(type: string): Promise<BulkData | undefined>;` ](#bulkdataapibytypetype-string-promisebulkdata--undefined)
+- [Migrations](#migrations)
+    - [`Migrations.all(page?: number): Promise<ListResponse<Migration>>;` ](#migrationsallpage-number-promiselistresponsemigration)
+    - [`Migrations.byId(id: string): Promise<Migration | undefined>;` ](#migrationsbyidid-string-promisemigration--undefined)
 - [Configuration](#configuration)
     - [User-Agent](#user-agent)
 
@@ -494,6 +501,69 @@ Catalog.loyalties().then(result => console.log(result.lenh)); // 9
 import { Catalog } from 'scryfall-api';
 
 Catalog.watermarks().then(result => console.log(result.lenh)); // 50
+```
+
+## Bulk Data
+
+- Full documentation [here](https://scryfall.com/docs/api/bulk-data).
+
+These endpoints only return metadata. The library never downloads or decompresses the `.jsonl.gz` files, so
+`jsonl_download_uri` is yours to fetch with the HTTP client of your choice.
+
+### `BulkDataApi.all(): Promise<BulkData[]>;`
+
+Gets the metadata of every bulk data file Scryfall publishes.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.all().then(result => console.log(result.length)); // 7
+```
+
+### `BulkDataApi.byId(id: string): Promise<BulkData | undefined>;`
+
+Gets the metadata of a bulk data file by its Scryfall ID.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.byId('27bf3214-1271-490b-bdfe-c0be6c23d02e').then(result => console.log(result?.name)); // Oracle Cards
+```
+
+### `BulkDataApi.byType(type: string): Promise<BulkData | undefined>;`
+
+Gets the metadata of a bulk data file by its type, such as `oracle_cards`, `unique_artwork`, `default_cards`,
+`all_cards`, `rulings`, `art_tags` or `oracle_tags`.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.byType('oracle_cards').then(result => console.log(result?.jsonl_download_uri));
+```
+
+## Migrations
+
+- Full documentation [here](https://scryfall.com/docs/api/migrations).
+
+### `Migrations.all(page?: number): Promise<ListResponse<Migration>>;`
+
+Gets one page of migrations. Scryfall serves them 350 at a time, so the page is returned as is, together with its
+`has_more` and `next_page` fields, instead of being flattened.
+
+```ts
+import { Migrations } from 'scryfall-api';
+
+Migrations.all().then(result => console.log(result.data.length)); // 350
+```
+
+### `Migrations.byId(id: string): Promise<Migration | undefined>;`
+
+Gets a migration by its Scryfall ID.
+
+```ts
+import { Migrations } from 'scryfall-api';
+
+Migrations.byId('c0793a29-fc56-4af9-b334-ec9b012a9433').then(migration => console.log(migration?.migration_strategy)); // merge
 ```
 
 ## Configuration
