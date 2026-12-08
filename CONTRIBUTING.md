@@ -91,24 +91,33 @@ bun run dev
 
 ## Testing
 
-### Unit Tests
+### Tests
 
-Run the full unit test suite:
+`bun run test` runs the offline suite: the fetcher tests and the type contracts.
+It needs no network, and it is the suite CI runs on every pull request.
 
 ```bash
-bun test
+bun run test
 ```
 
-Run tests for a specific package:
+`bun run test:live` runs every test, including the ones that query
+`api.scryfall.com`. Run it before opening a pull request and avoid running it
+several times in a row: Scryfall rate-limits the API and a blocked application
+stops answering tests.
+
+```bash
+bun run test:live
+```
+
+Run a single file:
 
 ```bash
 bun test ./test/specific-file.test.ts
 ```
 
-> Every test makes real requests to `api.scryfall.com`. They are not run by the
-> pre-commit hook or by CI, so run them yourself before opening a pull request,
-> and avoid running the full suite several times in a row: Scryfall rate-limits
-> the API and a blocked application stops answering tests.
+> Keep the split: `test/fetcher.*.test.ts` and `test/*.types.test.ts` must stay
+> offline, because they are what `bun run test` and CI execute. Anything that
+> talks to the API goes in its own file and stays out of that glob.
 
 ## Commit Convention
 
@@ -212,7 +221,7 @@ Review feedback should be warm, direct, and useful quickly. Start with the actio
 
 - [ ] There is a linked approved issue (`Closes #<N>`)
 - [ ] Commits are organized by deliverable work unit
-- [ ] All unit tests pass (`bun test`)
+- [ ] All unit tests pass (`bun run test:live`)
 - [ ] Commits follow Conventional Commits format
 - [ ] Code is self-reviewed
 
@@ -234,7 +243,7 @@ All PRs go through automated checks:
 | **Check Issue Reference**           | PR body contains `Closes/Fixes/Resolves #N`        |
 | **Check Issue Has status:approved** | The linked issue has been approved by a maintainer |
 | **Check PR Has type:* Label**       | Exactly one `type:*` label is applied              |
-| **Unit Tests**                      | `bun test` passes                                  |
+| **Unit Tests**                      | `bun run test` passes                              |
 | **ESLint**                          | `bun run lint:fix` passes                          |
 | **Typecheck**                       | `bun run typecheck` passes                         |
 
