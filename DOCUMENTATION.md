@@ -33,16 +33,22 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Symbology.all(): Promise<CardSymbol[]>;`](#symbologyall-promisecardsymbol)
     - [`Symbology.parseMana(mana: string): Promise<ManaCost>;` ](#symbologyparsemanamana-string-promisemanacost)
 - [Catalogs](#catalogs)
+    - [`Catalog.abilityWords(): Promise<string[]>;` ](#catalogabilitywords-promisestring)
     - [`Catalog.artifactTypes(): Promise<string[]>;` ](#catalogartifacttypes-promisestring)
     - [`Catalog.artistNames(): Promise<string[]>;` ](#catalogartistnames-promisestring)
     - [`Catalog.cardNames(): Promise<string[]>;` ](#catalogcardnames-promisestring)
+    - [`Catalog.cardTypes(): Promise<string[]>;` ](#catalogcardtypes-promisestring)
     - [`Catalog.creatureTypes(): Promise<string[]>;` ](#catalogcreaturetypes-promisestring)
     - [`Catalog.enchantmentTypes(): Promise<string[]>;` ](#catalogenchantmenttypes-promisestring)
+    - [`Catalog.flavorWords(): Promise<string[]>;` ](#catalogflavorwords-promisestring)
+    - [`Catalog.keywordAbilities(): Promise<string[]>;` ](#catalogkeywordabilities-promisestring)
+    - [`Catalog.keywordActions(): Promise<string[]>;` ](#catalogkeywordactions-promisestring)
     - [`Catalog.landTypes(): Promise<string[]>;`](#cataloglandtypes-promisestring)
     - [`Catalog.loyalties(): Promise<string[]>;` ](#catalogloyalties-promisestring)
     - [`Catalog.planeswalkerTypes(): Promise<string[]>;` ](#catalogplaneswalkertypes-promisestring)
     - [`Catalog.powers(): Promise<string[]>;` ](#catalogpowers-promisestring)
     - [`Catalog.spellTypes(): Promise<string[]>;` ](#catalogspelltypes-promisestring)
+    - [`Catalog.supertypes(): Promise<string[]>;` ](#catalogsupertypes-promisestring)
     - [`Catalog.toughnesses(): Promise<string[]>;`](#catalogtoughnesses-promisestring)
     - [`Catalog.watermarks(): Promise<string[]>;` ](#catalogwatermarks-promisestring)
     - [`Catalog.wordBank(): Promise<string[]>;`](#catalogwordbank-promisestring)
@@ -494,6 +500,54 @@ Catalog.loyalties().then(result => console.log(result.lenh)); // 9
 import { Catalog } from 'scryfall-api';
 
 Catalog.watermarks().then(result => console.log(result.lenh)); // 50
+```
+
+### `Catalog.keywordAbilities(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordAbilities().then(result => console.log(result.length)); // 224
+```
+
+### `Catalog.keywordActions(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordActions().then(result => console.log(result.length)); // 80
+```
+
+### `Catalog.abilityWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.abilityWords().then(result => console.log(result.length)); // 74
+```
+
+### `Catalog.flavorWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.flavorWords().then(result => console.log(result.length)); // 731
+```
+
+### `Catalog.cardTypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.cardTypes().then(result => console.log(result.length)); // 19
+```
+
+### `Catalog.supertypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.supertypes().then(result => console.log(result.length)); // 7
 ```
 
 ## Configuration
