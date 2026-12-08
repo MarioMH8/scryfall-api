@@ -45,6 +45,17 @@ class CardApi {
 	}
 
 	/*
+	 * Returns a single card with the given Cardmarket ID (also called idProduct).
+	 * @param {number} id
+	 * 	The Cardmarket ID of the card to retrieve.
+	 * @returns {Promise<Card | undefined>}
+	 * 	Returns a single card or undefined if no card is found.
+	 */
+	public async byCardmarketId(id: number): Promise<Card | undefined> {
+		return fetcher<Card>(['cards', 'cardmarket', id]);
+	}
+
+	/*
 	 * Returns a single card with the given Scryfall ID.
 	 * @param {number} id
 	 * 	The Scryfall ID.
