@@ -8,6 +8,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
 - [Cards](#cards)
     - [`Cards.autoCompleteName(name: string): Promise<string[]>;` ](#cardsautocompletenamename-string-promisestring)
     - [`Cards.byArenaId(id: number): Promise<Card | undefined>;` ](#cardsbyarenaidid-number-promisecard--undefined)
+    - [`Cards.byCardmarketId(id: number): Promise<Card | undefined>;` ](#cardsbycardmarketidid-number-promisecard--undefined)
     - [`Cards.byId(id: string): Promise<Card | undefined>;`](#cardsbyidid-string-promisecard--undefined)
     - [`Cards.byMtgoId(id: number): Promise<Card | undefined>;` ](#cardsbymtgoidid-number-promisecard--undefined)
     - [`Cards.byMultiverseId(id: number): Promise<Card | undefined>;` ](#cardsbymultiverseidid-number-promisecard--undefined)
@@ -92,6 +93,16 @@ import { Cards } from 'scryfall-api';
 
 const card = await Cards.byArenaId(67_330);
 console.log(card.name); // Yargle, Glutton of Urborg
+```
+
+### `Cards.byCardmarketId(id: number): Promise<Card | undefined>;`
+
+Gets a card based on its Cardmarket id (also called `idProduct`).
+
+```ts
+import { Cards } from 'scryfall-api';
+
+Cards.byCardmarketId(379_041).then(result => console.log(result.name)); // Embodiment of Agonies
 ```
 
 ### `Cards.byId(id: string): Promise<Card | undefined>;`
