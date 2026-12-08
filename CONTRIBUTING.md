@@ -105,6 +105,11 @@ Run tests for a specific package:
 bun test ./test/specific-file.test.ts
 ```
 
+> Every test makes real requests to `api.scryfall.com`. They are not run by the
+> pre-commit hook or by CI, so run them yourself before opening a pull request,
+> and avoid running the full suite several times in a row: Scryfall rate-limits
+> the API and a blocked application stops answering tests.
+
 ## Commit Convention
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/).
