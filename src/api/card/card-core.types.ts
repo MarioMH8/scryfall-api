@@ -51,7 +51,7 @@ type CardLayout =
 	| 'vanguard';
 
 interface CardCore {
-	arena_id?: Nullable<string>;
+	arena_id?: Nullable<number>;
 	cardmarket_id?: Nullable<number>;
 	id: string;
 	// ISO 8601 timestamp with time, so it is kept as a string: the fetcher date parser only handles YYYY-MM-DD.
