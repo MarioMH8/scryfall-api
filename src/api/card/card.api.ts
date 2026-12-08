@@ -1,9 +1,11 @@
+import { UnknownScryfallError } from '../../error';
 import fetcher, { MagicPageResult } from '../../fetcher';
 import { createFetcher } from '../../fetcher/fetcher';
 import type { ListResponse } from '../../response';
 import type { CardIdentifier } from '../card-identifier';
 import type { Catalog } from '../catalog';
 import type { Card } from './card.types';
+import type { ManifestEntry } from './card-manifest.types';
 import type { CardSearch } from './card-search.types';
 
 /*
@@ -16,6 +18,8 @@ const collectionFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond }
 const namedFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
 const randomFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
 const searchFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
+// The manifest endpoint allows 10 requests per minute, which is one request every 6 seconds
+const manifestFetcher = createFetcher({ maxRequestsPerSecond: 1 / 6 });
 
 class CardApi {
 	/*
@@ -42,6 +46,17 @@ class CardApi {
 	 */
 	public async byArenaId(id: number): Promise<Card | undefined> {
 		return fetcher<Card>(['cards/arena', id]);
+	}
+
+	/*
+	 * Returns a single card with the given Cardmarket ID (also called idProduct).
+	 * @param {number} id
+	 * 	The Cardmarket ID of the card to retrieve.
+	 * @returns {Promise<Card | undefined>}
+	 * 	Returns a single card or undefined if no card is found.
+	 */
+	public async byCardmarketId(id: number): Promise<Card | undefined> {
+		return fetcher<Card>(['cards', 'cardmarket', id]);
 	}
 
 	/*
@@ -111,6 +126,32 @@ class CardApi {
 		}
 
 		return cards;
+	}
+
+	/*
+	 * Returns one page of the card manifest: a lightweight index of every print, 15,000 entries per page.
+	 * The entries are manifest entries, not cards, and the endpoint allows 10 requests per minute.
+	 * @param {{ lang?: string; order?: 'imageupdated' | 'released'; page?: number }} options
+	 * 	The language to filter by, the order of the entries and the page to retrieve.
+	 * @returns {Promise<ListResponse<ManifestEntry>>}
+	 * 	The requested page of manifest entries.
+	 */
+	public async manifest(options?: {
+		lang?: string;
+		order?: 'imageupdated' | 'released';
+		page?: number;
+	}): Promise<ListResponse<ManifestEntry>> {
+		const result = await manifestFetcher<ListResponse<ManifestEntry>>('cards/manifest', { ...options });
+
+		if (!result) {
+			/*
+			 * The fetcher only resolves undefined on a not_found or bad_request response, which the manifest endpoint
+			 * never sends for valid parameters. An empty page would hide that failure, so it is surfaced instead.
+			 */
+			throw new UnknownScryfallError('Scryfall returned no card manifest page');
+		}
+
+		return result;
 	}
 
 	public async random(): Promise<Card> {

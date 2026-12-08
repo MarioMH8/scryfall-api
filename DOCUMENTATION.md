@@ -8,6 +8,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
 - [Cards](#cards)
     - [`Cards.autoCompleteName(name: string): Promise<string[]>;` ](#cardsautocompletenamename-string-promisestring)
     - [`Cards.byArenaId(id: number): Promise<Card | undefined>;` ](#cardsbyarenaidid-number-promisecard--undefined)
+    - [`Cards.byCardmarketId(id: number): Promise<Card | undefined>;` ](#cardsbycardmarketidid-number-promisecard--undefined)
     - [`Cards.byId(id: string): Promise<Card | undefined>;`](#cardsbyidid-string-promisecard--undefined)
     - [`Cards.byMtgoId(id: number): Promise<Card | undefined>;` ](#cardsbymtgoidid-number-promisecard--undefined)
     - [`Cards.byMultiverseId(id: number): Promise<Card | undefined>;` ](#cardsbymultiverseidid-number-promisecard--undefined)
@@ -18,6 +19,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Cards.collection(...collection: CardIdentifier[]): Promise<Card[]>;`](#cardscollectioncollection-cardidentifier-promisecard)
     - [`Cards.random(id: number): Promise<Card | undefined>;` ](#cardsrandomid-number-promisecard--undefined)
     - [`Cards.search(query: string, options?: SearchOptions | number): MagicPageResult<Card, Cards>;` ](#cardssearchquery-string-options-searchoptions--number-magicpageresultcard-cards)
+    - [`Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`](#cardsmanifestoptions-manifestoptions-promiselistresponsemanifestentry)
 - [Sets](#sets)
     - [`Sets.all(): Promise<Set[]>;` ](#setsall-promiseset)
     - [`Sets.byCode(code: string): Promise<Set>;` ](#setsbycodecode-string-promiseset)
@@ -33,16 +35,22 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Symbology.all(): Promise<CardSymbol[]>;`](#symbologyall-promisecardsymbol)
     - [`Symbology.parseMana(mana: string): Promise<ManaCost>;` ](#symbologyparsemanamana-string-promisemanacost)
 - [Catalogs](#catalogs)
+    - [`Catalog.abilityWords(): Promise<string[]>;` ](#catalogabilitywords-promisestring)
     - [`Catalog.artifactTypes(): Promise<string[]>;` ](#catalogartifacttypes-promisestring)
     - [`Catalog.artistNames(): Promise<string[]>;` ](#catalogartistnames-promisestring)
     - [`Catalog.cardNames(): Promise<string[]>;` ](#catalogcardnames-promisestring)
+    - [`Catalog.cardTypes(): Promise<string[]>;` ](#catalogcardtypes-promisestring)
     - [`Catalog.creatureTypes(): Promise<string[]>;` ](#catalogcreaturetypes-promisestring)
     - [`Catalog.enchantmentTypes(): Promise<string[]>;` ](#catalogenchantmenttypes-promisestring)
+    - [`Catalog.flavorWords(): Promise<string[]>;` ](#catalogflavorwords-promisestring)
+    - [`Catalog.keywordAbilities(): Promise<string[]>;` ](#catalogkeywordabilities-promisestring)
+    - [`Catalog.keywordActions(): Promise<string[]>;` ](#catalogkeywordactions-promisestring)
     - [`Catalog.landTypes(): Promise<string[]>;`](#cataloglandtypes-promisestring)
     - [`Catalog.loyalties(): Promise<string[]>;` ](#catalogloyalties-promisestring)
     - [`Catalog.planeswalkerTypes(): Promise<string[]>;` ](#catalogplaneswalkertypes-promisestring)
     - [`Catalog.powers(): Promise<string[]>;` ](#catalogpowers-promisestring)
     - [`Catalog.spellTypes(): Promise<string[]>;` ](#catalogspelltypes-promisestring)
+    - [`Catalog.supertypes(): Promise<string[]>;` ](#catalogsupertypes-promisestring)
     - [`Catalog.toughnesses(): Promise<string[]>;`](#catalogtoughnesses-promisestring)
     - [`Catalog.watermarks(): Promise<string[]>;` ](#catalogwatermarks-promisestring)
     - [`Catalog.wordBank(): Promise<string[]>;`](#catalogwordbank-promisestring)
@@ -99,6 +107,16 @@ import { Cards } from 'scryfall-api';
 
 const card = await Cards.byArenaId(67_330);
 console.log(card.name); // Yargle, Glutton of Urborg
+```
+
+### `Cards.byCardmarketId(id: number): Promise<Card | undefined>;`
+
+Gets a card based on its Cardmarket id (also called `idProduct`).
+
+```ts
+import { Cards } from 'scryfall-api';
+
+Cards.byCardmarketId(379_041).then(result => console.log(result.name)); // Embodiment of Agonies
 ```
 
 ### `Cards.byId(id: string): Promise<Card | undefined>;`
@@ -275,6 +293,50 @@ const result1 = await Cards.search('type:planeswalker').get(200); // result.lent
 // Get 300 cards starting on page 13
 const result2 = await Cards.search('type:planeswalker', 13).get(300); // result.lenth === 300
 ```
+
+### `Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`
+
+Returns one page of the [card manifest](https://scryfall.com/docs/api/cards/manifest): a lightweight index of every
+print Scryfall knows about, without the full card payload.
+
+The entries of the manifest are **not** `Card` objects. Each one is a `ManifestEntry` and only carries the identity and
+the timestamps of a print, so there are no card faces, prices or legalities:
+
+| Field              | Type             | Notes                                                  |
+| ------------------ | ---------------- | ------------------------------------------------------ |
+| `id`               | `string`         | Scryfall ID of the print.                              |
+| `oracle_id`        | `string`         | Scryfall ID of the card, shared by every print of it.  |
+| `name`             | `string`         | Name of the card.                                      |
+| `set_code`         | `string`         | Code of the set the print belongs to.                  |
+| `collector_number` | `string`         | Collector number of the print inside its set.          |
+| `lang`             | `CardLanguage`   | Language of the print.                                 |
+| `created_at`       | `string \| null` | Date the print was added to Scryfall, or `null`.       |
+| `data_updated_at`  | `string \| null` | Date the print data last changed, or `null`.           |
+| `image_updated_at` | `string`         | ISO 8601 timestamp with time of the last image update. |
+
+A page holds up to 15,000 entries, and the response tells you whether there are more pages through `has_more` and
+`next_page`:
+
+```ts
+import { Cards } from 'scryfall-api';
+
+const page = await Cards.manifest({ page: 1 });
+
+console.log(page.total_cards); // 120283
+console.log(page.data.length); // 15000
+console.log(page.has_more); // true
+console.log(page.data[0]?.set_code); // pf27
+```
+
+The options are:
+
+- `lang?: string;` only returns prints of that language.
+- `order?: 'released' | 'imageupdated';` sorts the entries by release date (the default) or by image update date.
+- `page?: number;` the page to retrieve, starting at 1.
+
+> [!WARNING]
+> This endpoint allows **10 requests per minute**, so this method waits 6 seconds between requests. Walking the whole
+> manifest takes several minutes by design; cache the pages you need instead of re-fetching them.
 
 ## Sets
 
@@ -501,6 +563,54 @@ Catalog.loyalties().then(result => console.log(result.lenh)); // 9
 import { Catalog } from 'scryfall-api';
 
 Catalog.watermarks().then(result => console.log(result.lenh)); // 50
+```
+
+### `Catalog.keywordAbilities(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordAbilities().then(result => console.log(result.length)); // 224
+```
+
+### `Catalog.keywordActions(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordActions().then(result => console.log(result.length)); // 80
+```
+
+### `Catalog.abilityWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.abilityWords().then(result => console.log(result.length)); // 74
+```
+
+### `Catalog.flavorWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.flavorWords().then(result => console.log(result.length)); // 731
+```
+
+### `Catalog.cardTypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.cardTypes().then(result => console.log(result.length)); // 19
+```
+
+### `Catalog.supertypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.supertypes().then(result => console.log(result.length)); // 7
 ```
 
 ## Bulk Data

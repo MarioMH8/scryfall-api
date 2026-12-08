@@ -84,6 +84,13 @@ describe('scryfall-api', () => {
 			expect(card?.name).toBe('Ankh of Mishra');
 		});
 
+		it('by cardmarket id', async () => {
+			const card = await Cards.byCardmarketId(379_041);
+			expect(card).toBeDefined();
+			expect(card?.name).toBe('Embodiment of Agonies');
+			expect(card?.cardmarket_id).toBe(379_041);
+		});
+
 		it('in lang', async () => {
 			const card = await Cards.bySet('dom', 1, 'ja');
 			expect(card).toBeDefined();
