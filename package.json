@@ -43,7 +43,8 @@
 		"lint:package": "bun run build && publint",
 		"prepare": "husky",
 		"prepublishOnly": "tsdown",
-		"test": "bun test --timeout 50000",
+		"test": "bun test test/fetcher.*.test.ts test/*.types.test.ts",
+		"test:live": "bun test --timeout 50000",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
