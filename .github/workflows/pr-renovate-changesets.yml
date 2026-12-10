@@ -1,7 +1,7 @@
 name: "Pull Request: Add changeset to renovate updates"
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled]
 
 permissions:
@@ -11,6 +11,8 @@ permissions:
 jobs:
   changeset:
     name: Changeset
+    # Secret-backed: only branches in this repository receive the app key.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     uses: hexadrop/github-workflows/.github/workflows/renovate-changesets.yml@v1.13.0
     secrets:
       app-private-key: ${{ secrets.HEXABOT_PRIVATE_KEY }}
