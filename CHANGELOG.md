@@ -1,5 +1,29 @@
 # scryfall-api
 
+## 7.0.0
+
+### Major Changes
+
+- 2d5d0fb: Type `arena_id` as a number and make `preview` optional. `arena_id` was typed as a string, but Scryfall returns a number (`GET /cards/arena/67330` returns `67330`). `preview` was required in `CardPrint`, but real cards do not include the key, so the object is now optional and its members are nullable too. Both changes break compilation for consumers, but they match the API response and do not change runtime behaviour.
+
+### Minor Changes
+
+- a94577d: Add the bulk data and migration endpoints. `BulkDataApi.all()`, `BulkDataApi.byId()` and `BulkDataApi.byType()` return the metadata of the bulk data files, and `Migrations.all()` and `Migrations.byId()` return the migrations Scryfall publishes. Only metadata is returned: the `.jsonl.gz` files are never downloaded or decompressed, so `jsonl_download_uri` is left to the consumer.
+- 9b02f5d: Add `Cards.byCardmarketId(id)`, which wraps `GET /cards/cardmarket/:id` and returns the card with the given Cardmarket ID (`idProduct`).
+- 319ffe3: Add `Cards.manifest()` for the `/cards/manifest` endpoint. The endpoint returns a lightweight index of every print
+  (15,000 entries per page) and allows 10 requests per minute, so the method uses its own rate-limited fetcher. Its
+  entries are typed as the new `ManifestEntry` type, not as `Card`: they only carry `id`, `oracle_id`, `name`,
+  `set_code`, `collector_number`, `lang`, `created_at`, `data_updated_at` and `image_updated_at`.
+- 3f8a4e0: Accept non-numeric collector numbers in `Cards.bySet`. Scryfall uses collector numbers with letters, such as `ARB-1`, so the second argument now accepts `string | number` instead of only `number`.
+- 0ec5759: Add the card fields and enum values the API already returns: `image_updated_at`, `resource_id`, `eur_etched`, the `dw`, `qya` and `tlh` languages, the `front_card` and `prepare` layouts, the `yellow` border color, the `dark`, `enchantment` and `spree` frame effects, the `astral` and `sega` games, the `eternal` set type, the `C` color and the `competitivebrawl` and `tlr` legalities. `explorer` is removed from `Legalities` because Scryfall no longer returns it.
+- 64c39af: Send a configurable `User-Agent` with every request. The library now identifies itself as `scryfall-api/<version>` instead of the runtime default, and `setUserAgent` or the `userAgent` option of `createFetcher` let applications identify themselves as Scryfall requires.
+- 08d8a28: Remove `csv` from `CardSearchFormat`. The fetcher always parses the response body as JSON, so `format: 'csv'` compiled but failed at runtime with a `SyntaxError`; the type now only accepts `json`, the only format the library supports. This corrects an unsupported value rather than adding a feature.
+- 6cee8a0: Add the catalog endpoints the API already serves: `keywordAbilities`, `keywordActions`, `abilityWords`, `flavorWords`, `cardTypes` and `supertypes`.
+
+### Patch Changes
+
+- ce7988a: Retry each request with its own attempt budget. The retry counter was shared by the whole fetcher instance, so after three calls the fetcher stopped retrying and every later failure was raised immediately.
+
 ## 6.0.0
 
 ### Major Changes
