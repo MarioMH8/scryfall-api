@@ -1,6 +1,6 @@
 import type { Nullable } from '../../types';
 
-type Color = 'B' | 'G' | 'R' | 'U' | 'W';
+type Color = 'B' | 'C' | 'G' | 'R' | 'U' | 'W';
 
 interface ManaCost {
 	cmc: number;

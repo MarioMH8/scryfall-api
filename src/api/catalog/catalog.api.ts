@@ -2,6 +2,12 @@ import fetcher from '../../fetcher';
 import type { Catalog } from './catalog.types';
 
 class CatalogApi {
+	public async abilityWords(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/ability-words');
+
+		return response?.data ?? [];
+	}
+
 	public async artifactTypes(): Promise<string[]> {
 		const response = await fetcher<Catalog>('catalog/artifact-types');
 
@@ -20,6 +26,12 @@ class CatalogApi {
 		return response?.data ?? [];
 	}
 
+	public async cardTypes(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/card-types');
+
+		return response?.data ?? [];
+	}
+
 	public async creatureTypes(): Promise<string[]> {
 		const response = await fetcher<Catalog>('catalog/creature-types');
 
@@ -28,6 +40,24 @@ class CatalogApi {
 
 	public async enchantmentTypes(): Promise<string[]> {
 		const response = await fetcher<Catalog>('catalog/enchantment-types');
+
+		return response?.data ?? [];
+	}
+
+	public async flavorWords(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/flavor-words');
+
+		return response?.data ?? [];
+	}
+
+	public async keywordAbilities(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/keyword-abilities');
+
+		return response?.data ?? [];
+	}
+
+	public async keywordActions(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/keyword-actions');
 
 		return response?.data ?? [];
 	}
@@ -58,6 +88,12 @@ class CatalogApi {
 
 	public async spellTypes(): Promise<string[]> {
 		const response = await fetcher<Catalog>('catalog/spell-types');
+
+		return response?.data ?? [];
+	}
+
+	public async supertypes(): Promise<string[]> {
+		const response = await fetcher<Catalog>('catalog/supertypes');
 
 		return response?.data ?? [];
 	}

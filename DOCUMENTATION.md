@@ -8,16 +8,18 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
 - [Cards](#cards)
     - [`Cards.autoCompleteName(name: string): Promise<string[]>;` ](#cardsautocompletenamename-string-promisestring)
     - [`Cards.byArenaId(id: number): Promise<Card | undefined>;` ](#cardsbyarenaidid-number-promisecard--undefined)
+    - [`Cards.byCardmarketId(id: number): Promise<Card | undefined>;` ](#cardsbycardmarketidid-number-promisecard--undefined)
     - [`Cards.byId(id: string): Promise<Card | undefined>;`](#cardsbyidid-string-promisecard--undefined)
     - [`Cards.byMtgoId(id: number): Promise<Card | undefined>;` ](#cardsbymtgoidid-number-promisecard--undefined)
     - [`Cards.byMultiverseId(id: number): Promise<Card | undefined>;` ](#cardsbymultiverseidid-number-promisecard--undefined)
     - [`Cards.byName(name: string, fuzzy = false): Promise<Card | undefined>;`](#cardsbynamename-string-set-string-fuzzy--false-promisecard--undefined)
     - [`Cards.byName(name: string, set?: string, fuzzy = false): Promise<Card | undefined>;`](#cardsbynamename-string-set-string-fuzzy--false-promisecard--undefined)
-    - [`Cards.bySet(code: string, collectorId: number, lang?: string): Promise<Card | undefined>;`](#cardsbysetsetcode-string-collectornumber-number-lang-string-promisecard--undefined)
+    - [`Cards.bySet(setCode: string, collectorNumber: string | number, lang?: string): Promise<Card | undefined>;`](#cardsbysetsetcode-string-collectornumber-string--number-lang-string-promisecard--undefined)
     - [`Cards.byTcgPlayerId(id: number): Promise<Card | undefined>;` ](#cardsbytcgplayeridid-number-promisecard--undefined)
     - [`Cards.collection(...collection: CardIdentifier[]): Promise<Card[]>;`](#cardscollectioncollection-cardidentifier-promisecard)
     - [`Cards.random(id: number): Promise<Card | undefined>;` ](#cardsrandomid-number-promisecard--undefined)
     - [`Cards.search(query: string, options?: SearchOptions | number): MagicPageResult<Card, Cards>;` ](#cardssearchquery-string-options-searchoptions--number-magicpageresultcard-cards)
+    - [`Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`](#cardsmanifestoptions-manifestoptions-promiselistresponsemanifestentry)
 - [Sets](#sets)
     - [`Sets.all(): Promise<Set[]>;` ](#setsall-promiseset)
     - [`Sets.byCode(code: string): Promise<Set>;` ](#setsbycodecode-string-promiseset)
@@ -33,19 +35,34 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Symbology.all(): Promise<CardSymbol[]>;`](#symbologyall-promisecardsymbol)
     - [`Symbology.parseMana(mana: string): Promise<ManaCost>;` ](#symbologyparsemanamana-string-promisemanacost)
 - [Catalogs](#catalogs)
+    - [`Catalog.abilityWords(): Promise<string[]>;` ](#catalogabilitywords-promisestring)
     - [`Catalog.artifactTypes(): Promise<string[]>;` ](#catalogartifacttypes-promisestring)
     - [`Catalog.artistNames(): Promise<string[]>;` ](#catalogartistnames-promisestring)
     - [`Catalog.cardNames(): Promise<string[]>;` ](#catalogcardnames-promisestring)
+    - [`Catalog.cardTypes(): Promise<string[]>;` ](#catalogcardtypes-promisestring)
     - [`Catalog.creatureTypes(): Promise<string[]>;` ](#catalogcreaturetypes-promisestring)
     - [`Catalog.enchantmentTypes(): Promise<string[]>;` ](#catalogenchantmenttypes-promisestring)
+    - [`Catalog.flavorWords(): Promise<string[]>;` ](#catalogflavorwords-promisestring)
+    - [`Catalog.keywordAbilities(): Promise<string[]>;` ](#catalogkeywordabilities-promisestring)
+    - [`Catalog.keywordActions(): Promise<string[]>;` ](#catalogkeywordactions-promisestring)
     - [`Catalog.landTypes(): Promise<string[]>;`](#cataloglandtypes-promisestring)
     - [`Catalog.loyalties(): Promise<string[]>;` ](#catalogloyalties-promisestring)
     - [`Catalog.planeswalkerTypes(): Promise<string[]>;` ](#catalogplaneswalkertypes-promisestring)
     - [`Catalog.powers(): Promise<string[]>;` ](#catalogpowers-promisestring)
     - [`Catalog.spellTypes(): Promise<string[]>;` ](#catalogspelltypes-promisestring)
+    - [`Catalog.supertypes(): Promise<string[]>;` ](#catalogsupertypes-promisestring)
     - [`Catalog.toughnesses(): Promise<string[]>;`](#catalogtoughnesses-promisestring)
     - [`Catalog.watermarks(): Promise<string[]>;` ](#catalogwatermarks-promisestring)
     - [`Catalog.wordBank(): Promise<string[]>;`](#catalogwordbank-promisestring)
+- [Bulk Data](#bulk-data)
+    - [`BulkDataApi.all(): Promise<BulkData[]>;` ](#bulkdataapiall-promisebulkdata)
+    - [`BulkDataApi.byId(id: string): Promise<BulkData | undefined>;` ](#bulkdataapibyidid-string-promisebulkdata--undefined)
+    - [`BulkDataApi.byType(type: string): Promise<BulkData | undefined>;` ](#bulkdataapibytypetype-string-promisebulkdata--undefined)
+- [Migrations](#migrations)
+    - [`Migrations.all(page?: number): Promise<ListResponse<Migration>>;` ](#migrationsallpage-number-promiselistresponsemigration)
+    - [`Migrations.byId(id: string): Promise<Migration | undefined>;` ](#migrationsbyidid-string-promisemigration--undefined)
+- [Configuration](#configuration)
+    - [User-Agent](#user-agent)
 
 ## Cards
 - Full documentation [here](https://scryfall.com/docs/api/cards).
@@ -90,6 +107,16 @@ import { Cards } from 'scryfall-api';
 
 const card = await Cards.byArenaId(67_330);
 console.log(card.name); // Yargle, Glutton of Urborg
+```
+
+### `Cards.byCardmarketId(id: number): Promise<Card | undefined>;`
+
+Gets a card based on its Cardmarket id (also called `idProduct`).
+
+```ts
+import { Cards } from 'scryfall-api';
+
+Cards.byCardmarketId(379_041).then(result => console.log(result.name)); // Embodiment of Agonies
 ```
 
 ### `Cards.byId(id: string): Promise<Card | undefined>;`
@@ -137,16 +164,18 @@ Cards.byName('Loxodon Warhammer', 'MRD').then(result => console.log(result.name,
 Cards.byName('Warhammer', 'MRD', true).then(result => console.log(result.name, result.set)); // Loxodon Warhammer, mrd
 ```
 
-### `Cards.bySet(setCode: string, collectorNumber: number, lang?: string): Promise<Card | undefined>;`
+### `Cards.bySet(setCode: string, collectorNumber: string | number, lang?: string): Promise<Card | undefined>;`
 
-Gets a card based on its set and collector id. You can use the optional `lang` argument to get cards in another
-language. See the [Scryfall Documentation for a list of all languages](https://scryfall.com/docs/api/languages).
+Gets a card based on its set and collector id. Collector numbers are not always numeric, so both strings and numbers
+are accepted. You can use the optional `lang` argument to get cards in another language. See the
+[Scryfall Documentation for a list of all languages](https://scryfall.com/docs/api/languages).
 
 ```ts
 import { Cards } from 'scryfall-api';
 
 Cards.bySet('dgm', 22).then(result => console.log(`${result.name}, ${result.printed_name}`)); // Blood Scrivener, undefined
 Cards.bySet('dgm', 22, 'ja').then(result => console.log(`${result.name}, ${result.printed_name}`)); // Blood Scrivener, 血の公証人
+Cards.bySet('plst', 'ARB-1').then(result => console.log(result.name)); // Ardent Plea
 ```
 
 ### `Cards.byTcgPlayerId(id: number): Promise<Card | undefined>;`
@@ -264,6 +293,50 @@ const result1 = await Cards.search('type:planeswalker').get(200); // result.lent
 // Get 300 cards starting on page 13
 const result2 = await Cards.search('type:planeswalker', 13).get(300); // result.lenth === 300
 ```
+
+### `Cards.manifest(options?: ManifestOptions): Promise<ListResponse<ManifestEntry>>;`
+
+Returns one page of the [card manifest](https://scryfall.com/docs/api/cards/manifest): a lightweight index of every
+print Scryfall knows about, without the full card payload.
+
+The entries of the manifest are **not** `Card` objects. Each one is a `ManifestEntry` and only carries the identity and
+the timestamps of a print, so there are no card faces, prices or legalities:
+
+| Field              | Type             | Notes                                                  |
+| ------------------ | ---------------- | ------------------------------------------------------ |
+| `id`               | `string`         | Scryfall ID of the print.                              |
+| `oracle_id`        | `string`         | Scryfall ID of the card, shared by every print of it.  |
+| `name`             | `string`         | Name of the card.                                      |
+| `set_code`         | `string`         | Code of the set the print belongs to.                  |
+| `collector_number` | `string`         | Collector number of the print inside its set.          |
+| `lang`             | `CardLanguage`   | Language of the print.                                 |
+| `created_at`       | `string \| null` | Date the print was added to Scryfall, or `null`.       |
+| `data_updated_at`  | `string \| null` | Date the print data last changed, or `null`.           |
+| `image_updated_at` | `string`         | ISO 8601 timestamp with time of the last image update. |
+
+A page holds up to 15,000 entries, and the response tells you whether there are more pages through `has_more` and
+`next_page`:
+
+```ts
+import { Cards } from 'scryfall-api';
+
+const page = await Cards.manifest({ page: 1 });
+
+console.log(page.total_cards); // 120283
+console.log(page.data.length); // 15000
+console.log(page.has_more); // true
+console.log(page.data[0]?.set_code); // pf27
+```
+
+The options are:
+
+- `lang?: string;` only returns prints of that language.
+- `order?: 'released' | 'imageupdated';` sorts the entries by release date (the default) or by image update date.
+- `page?: number;` the page to retrieve, starting at 1.
+
+> [!WARNING]
+> This endpoint allows **10 requests per minute**, so this method waits 6 seconds between requests. Walking the whole
+> manifest takes several minutes by design; cache the pages you need instead of re-fetching them.
 
 ## Sets
 
@@ -490,4 +563,143 @@ Catalog.loyalties().then(result => console.log(result.lenh)); // 9
 import { Catalog } from 'scryfall-api';
 
 Catalog.watermarks().then(result => console.log(result.lenh)); // 50
+```
+
+### `Catalog.keywordAbilities(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordAbilities().then(result => console.log(result.length)); // 224
+```
+
+### `Catalog.keywordActions(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.keywordActions().then(result => console.log(result.length)); // 80
+```
+
+### `Catalog.abilityWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.abilityWords().then(result => console.log(result.length)); // 74
+```
+
+### `Catalog.flavorWords(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.flavorWords().then(result => console.log(result.length)); // 731
+```
+
+### `Catalog.cardTypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.cardTypes().then(result => console.log(result.length)); // 19
+```
+
+### `Catalog.supertypes(): Promise<string[]>;`
+
+```ts
+import { Catalog } from 'scryfall-api';
+
+Catalog.supertypes().then(result => console.log(result.length)); // 7
+```
+
+## Bulk Data
+
+- Full documentation [here](https://scryfall.com/docs/api/bulk-data).
+
+These endpoints only return metadata. The library never downloads or decompresses the `.jsonl.gz` files, so
+`jsonl_download_uri` is yours to fetch with the HTTP client of your choice.
+
+### `BulkDataApi.all(): Promise<BulkData[]>;`
+
+Gets the metadata of every bulk data file Scryfall publishes.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.all().then(result => console.log(result.length)); // 7
+```
+
+### `BulkDataApi.byId(id: string): Promise<BulkData | undefined>;`
+
+Gets the metadata of a bulk data file by its Scryfall ID.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.byId('27bf3214-1271-490b-bdfe-c0be6c23d02e').then(result => console.log(result?.name)); // Oracle Cards
+```
+
+### `BulkDataApi.byType(type: string): Promise<BulkData | undefined>;`
+
+Gets the metadata of a bulk data file by its type, such as `oracle_cards`, `unique_artwork`, `default_cards`,
+`all_cards`, `rulings`, `art_tags` or `oracle_tags`.
+
+```ts
+import { BulkDataApi } from 'scryfall-api';
+
+BulkDataApi.byType('oracle_cards').then(result => console.log(result?.jsonl_download_uri));
+```
+
+## Migrations
+
+- Full documentation [here](https://scryfall.com/docs/api/migrations).
+
+### `Migrations.all(page?: number): Promise<ListResponse<Migration>>;`
+
+Gets one page of migrations. Scryfall serves them 350 at a time, so the page is returned as is, together with its
+`has_more` and `next_page` fields, instead of being flattened.
+
+```ts
+import { Migrations } from 'scryfall-api';
+
+Migrations.all().then(result => console.log(result.data.length)); // 350
+```
+
+### `Migrations.byId(id: string): Promise<Migration | undefined>;`
+
+Gets a migration by its Scryfall ID.
+
+```ts
+import { Migrations } from 'scryfall-api';
+
+Migrations.byId('c0793a29-fc56-4af9-b334-ec9b012a9433').then(migration => console.log(migration?.migration_strategy)); // merge
+```
+
+## Configuration
+
+### User-Agent
+
+Scryfall requires every request to identify the application that makes it. The library sends
+`scryfall-api/<version>` by default, together with `Accept: application/json`, so requests are valid out of the box.
+If you ship an application on top of this library, identify it with your own value:
+
+```ts
+import { setUserAgent } from 'scryfall-api';
+
+setUserAgent('MyApp/1.2.3 (+https://example.com)');
+```
+
+`setUserAgent` applies to every request made afterwards, including the fetchers that the `Cards`, `Sets`, `Rulings`,
+`Symbology` and `Catalog` modules created when they were imported.
+
+When you build your own fetcher with `createFetcher`, you can also set the value per instance. The instance option
+takes precedence over the global one:
+
+```ts
+import { createFetcher } from 'scryfall-api';
+
+const fetcher = createFetcher({ userAgent: 'MyApp/1.2.3 (+https://example.com)' });
+
+const card = await fetcher('cards/9ea8179a-d3c9-4cdc-a5b5-68cc73279050');
 ```

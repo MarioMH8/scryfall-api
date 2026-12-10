@@ -37,18 +37,10 @@ bun add scryfall-api
 
 ## Documentation
 
-In the documentation below, requiring the package is assumed.
+The library is ESM-only. Every example below imports it as an ES module.
 
 ```ts
 import scryfall from 'scryfall-api';
-
-scryfall.Cards.byName('Black Lotus').then(console.log);
-```
-
-**With CommonJS**
-
-```js
-const scryfall = require('scryfall-api');
 
 scryfall.Cards.byName('Black Lotus').then(console.log);
 ```

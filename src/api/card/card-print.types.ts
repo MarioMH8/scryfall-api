@@ -2,7 +2,7 @@ import type { Nullable } from '../../types';
 import type { SetType } from '../set';
 import type { ImageUris } from './card-image-uris.types';
 
-type BorderColor = 'black' | 'borderless' | 'gold' | 'silver' | 'white';
+type BorderColor = 'black' | 'borderless' | 'gold' | 'silver' | 'white' | 'yellow';
 
 type Finish = 'etched' | 'foil' | 'nonfoil';
 
@@ -13,8 +13,10 @@ type FrameEffect =
 	| 'companion'
 	| 'compasslanddfc'
 	| 'convertdfc'
+	| 'dark'
 	| 'devoid'
 	| 'draft'
+	| 'enchantment'
 	| 'etched'
 	| 'extendedart'
 	| 'fandfc'
@@ -28,23 +30,25 @@ type FrameEffect =
 	| 'shatteredglass'
 	| 'showcase'
 	| 'snow'
+	| 'spree'
 	| 'sunmoondfc'
 	| 'tombstone'
 	| 'upsidedowndfc'
 	| 'waxingandwaningmoondfc';
 
-type Game = 'arena' | 'mtgo' | 'paper';
+type Game = 'arena' | 'astral' | 'mtgo' | 'paper' | 'sega';
 
 type ImageStatus = 'highres_scan' | 'lowres' | 'missing' | 'placeholder';
 
 interface Preview {
-	previewed_at: Date;
-	source: string;
-	source_uri: string;
+	previewed_at?: Nullable<Date>;
+	source?: Nullable<string>;
+	source_uri?: Nullable<string>;
 }
 
 interface Prices {
 	eur?: Nullable<string>;
+	eur_etched?: Nullable<string>;
 	eur_foil?: Nullable<string>;
 	tix?: Nullable<string>;
 	usd?: Nullable<string>;
@@ -122,7 +126,7 @@ interface CardPrint {
 	image_status: ImageStatus;
 	image_uris?: Nullable<ImageUris>;
 	oversized: boolean;
-	preview: Preview;
+	preview?: Preview;
 	prices: Prices;
 	printed_name?: Nullable<string>;
 	printed_text?: Nullable<string>;

@@ -17,44 +17,41 @@ const defaultCanRetry = (object: object) => {
 	return code !== 'not_found' && code !== 'bad_request';
 };
 
+const toScryfallError = (object: object, response: Response): Error => {
+	const code = 'code' in object && typeof object.code === 'string' ? object.code : undefined;
+	const status = 'status' in object ? Number(object.status) : undefined;
+	const details = 'details' in object && typeof object.details === 'string' ? object.details : undefined;
+	const type = 'type' in object && typeof object.type === 'string' ? object.type : undefined;
+	const warnings = 'warnings' in object && Array.isArray(object.warnings) ? (object.warnings as string[]) : undefined;
+
+	if (code && details && status) {
+		return new ScryfallError(code, details, status, type, warnings);
+	}
+
+	return new UnknownScryfallError(`Request failed with status ${response.status.toFixed(0)}`);
+};
+
 export default function createRetryFetcher<TFetcher extends FetcherType>(
 	fetcher: TFetcher = fetch as TFetcher,
 	// eslint-disable-next-line typescript/unbound-method
 	{ canRetry = defaultCanRetry, maxAttempts = 3 }: RetryOptions = {}
 ): TFetcher {
-	let retries = 0;
-
 	return async function retryFetcher(...arguments_): Promise<Response> {
-		retries++;
-		const response = await fetcher(...arguments_);
+		// The attempt budget belongs to a single request, not to the fetcher instance
+		for (let attempt = 1; ; attempt++) {
+			// eslint-disable-next-line no-await-in-loop
+			const response = await fetcher(...arguments_);
 
-		if (response.ok) {
-			return response;
-		}
-		const object = (await response.json()) as object;
-		const code = 'code' in object && typeof object.code === 'string' ? object.code : undefined;
-		const status = 'status' in object ? Number(object.status) : undefined;
-		const details = 'details' in object && typeof object.details === 'string' ? object.details : undefined;
-		const type = 'type' in object && typeof object.type === 'string' ? object.type : undefined;
-		const warnings =
-			'warnings' in object && Array.isArray(object.warnings) ? (object.warnings as string[]) : undefined;
-
-		if (retries >= maxAttempts) {
-			if (code && details && status) {
-				throw new ScryfallError(code, details, status, type, warnings);
+			if (response.ok) {
+				return response;
 			}
 
-			throw new UnknownScryfallError(`Request failed with status ${response.status.toFixed(0)}`);
-		}
+			// eslint-disable-next-line no-await-in-loop
+			const object = (await response.json()) as object;
 
-		if (canRetry(object)) {
-			return retryFetcher(...arguments_);
+			if (attempt >= maxAttempts || !canRetry(object)) {
+				throw toScryfallError(object, response);
+			}
 		}
-
-		if (code && details && status) {
-			throw new ScryfallError(code, details, status, type, warnings);
-		}
-
-		throw new UnknownScryfallError(`Request failed with status ${response.status.toFixed(0)}`);
 	} as TFetcher;
 }

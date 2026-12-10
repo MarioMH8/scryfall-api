@@ -9,6 +9,7 @@ type SetType =
 	| 'core'
 	| 'draft_innovation'
 	| 'duel_deck'
+	| 'eternal'
 	| 'expansion'
 	| 'from_the_vault'
 	| 'funny'

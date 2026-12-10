@@ -53,6 +53,13 @@ describe('scryfall-api', () => {
 			expect(card?.name).toBe('Blood Scrivener');
 		});
 
+		it('by set, > non-numeric collector number', async () => {
+			const card = await Cards.bySet('plst', 'ARB-1');
+			expect(card).toBeDefined();
+			expect(card?.name).toBe('Ardent Plea');
+			expect(card?.collector_number).toBe('ARB-1');
+		});
+
 		it('by multiverse id', async () => {
 			const card = await Cards.byMultiverseId(369_030);
 			expect(card).toBeDefined();
@@ -75,6 +82,13 @@ describe('scryfall-api', () => {
 			const card = await Cards.byTcgPlayerId(1030);
 			expect(card).toBeDefined();
 			expect(card?.name).toBe('Ankh of Mishra');
+		});
+
+		it('by cardmarket id', async () => {
+			const card = await Cards.byCardmarketId(379_041);
+			expect(card).toBeDefined();
+			expect(card?.name).toBe('Embodiment of Agonies');
+			expect(card?.cardmarket_id).toBe(379_041);
 		});
 
 		it('in lang', async () => {

@@ -19,7 +19,7 @@ type CardSearchOrder =
 
 type CardSearchDirection = 'asc' | 'auto' | 'desc';
 
-type CardSearchFormat = 'csv' | 'json';
+type CardSearchFormat = 'json';
 
 interface CardSearch {
 	dir?: CardSearchDirection;

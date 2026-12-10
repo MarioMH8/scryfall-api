@@ -1,6 +1,11 @@
 name: "Pull Request: Add labels"
+
 on:
-  - pull_request_target
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
 
 jobs:
   labeler:
