@@ -24,7 +24,7 @@ Before you dive in, please read this guide fully. We have a structured workflow 
 
 This project follows a strict issue-first workflow:
 
-1. **Open an issue** using the appropriate template ([Bug Report](https://github.com/Gentleman-Programming/gentle-ai/issues/new?template=bug_report.yml) or [Feature Request](https://github.com/Gentleman-Programming/gentle-ai/issues/new?template=feature_request.yml))
+1. **Open an issue** using the appropriate template ([Bug Report](https://github.com/MarioMH8/scryfall-api/issues/new?template=bug_report.yml) or [Feature Request](https://github.com/MarioMH8/scryfall-api/issues/new?template=feature-request.yml))
 2. **Wait for approval** — a maintainer will add the `status:approved` label when the issue is ready to be worked on
 3. **Comment on the issue** to let others know you're working on it
 4. **Open a PR** referencing the approved issue
@@ -44,6 +44,7 @@ PRs that are not linked to an approved issue will be **automatically rejected** 
 | `type:docs`            | Documentation only                      |
 | `type:refactor`        | Code refactoring, no functional changes |
 | `type:chore`           | Build, CI, tooling changes              |
+| `type:breaking-change` | Breaking change (major release)         |
 
 ### Status Labels (applied to Issues)
 
@@ -76,15 +77,16 @@ PRs that are not linked to an approved issue will be **automatically rejected** 
 ### Clone and Build
 
 ```
-git clone https://github.com/MarioMH8/proxystudio.app.git
-cd proxystudio.app
+git clone https://github.com/MarioMH8/scryfall-api.git
+cd scryfall-api
+bun install
 bun run build
 ```
 
-### Run Locally
+### Run the checks
 
 ```bash
-bun run dev
+bun run test
 ```
 
 ---
@@ -93,9 +95,10 @@ bun run dev
 
 ### Tests
 
-`bun run test` runs the offline suite under `test/`: the fetcher tests, the type
-contracts, the API wiring tests and the schema tests. It needs no network, and
-it is the suite CI runs on every pull request.
+`bun run test` runs the offline suite under `test/` and `mcp/`: the fetcher
+tests, the type contracts, the API wiring tests, the schema and strict reader
+tests, and the MCP server and tool tests. It needs no network, and it is the
+suite CI runs on every pull request.
 
 ```bash
 bun run test
@@ -225,7 +228,7 @@ Review feedback should be warm, direct, and useful quickly. Start with the actio
 
 - [ ] There is a linked approved issue (`Closes #<N>`)
 - [ ] Commits are organized by deliverable work unit
-- [ ] All unit tests pass (`bun run test:live`)
+- [ ] All offline tests pass (`bun run test`); run `bun run test:e2e` manually if you touched the transport, schemas or MCP server
 - [ ] Commits follow Conventional Commits format
 - [ ] Code is self-reviewed
 
@@ -279,4 +282,4 @@ Violations may result in removal from the project.
 
 ## Questions?
 
-Use [GitHub Discussions](https://github.com/MarioMH8/proxystudio.app/discussions) — not issues — for questions, ideas, and general conversation.
+Use [GitHub Discussions](https://github.com/MarioMH8/scryfall-api/discussions) — not issues — for questions, ideas, and general conversation.

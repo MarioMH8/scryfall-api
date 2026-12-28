@@ -36,7 +36,7 @@ npm install --save scryfall-api
 bun add scryfall-api
 ```
 
-The default entrypoint has no dependencies. To validate every response against
+The default entrypoint has no runtime dependencies. To validate every response against
 the published types, install the optional `zod` peer and import
 `scryfall-api/strict`:
 
@@ -50,7 +50,10 @@ import StrictScryfallApi from 'scryfall-api/strict';
 const api = new StrictScryfallApi();
 ```
 
-Both entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#entrypoints).
+Both entrypoints expose the same instance API and constructor options; the
+strict entrypoint exports only the default `StrictScryfallApi` class (plus the
+types and error classes), while the default entrypoint also exports the legacy
+named clients and fetcher helpers. See [Entrypoints](./DOCUMENTATION.md#entrypoints).
 The strict entrypoint rejects unknown fields in a response, so a field Scryfall
 adds later fails the call; use the default entrypoint if you do not want that.
 
@@ -66,9 +69,9 @@ const api = new ScryfallApi();
 api.cards.byName('Black Lotus').then(console.log);
 ```
 
-The constructor takes an optional base transport and per-instance options
-(`fetcher`, `userAgent`, `maxRequestsPerSecond`, `now`, `sleep`); see
-[Configuration](./DOCUMENTATION.md#configuration).
+The constructor takes an optional options object with the base transport and
+per-instance settings (`fetcher`, `userAgent`, `maxRequestsPerSecond`, `now`,
+`sleep`); see [Configuration](./DOCUMENTATION.md#configuration).
 
 **If you only need Cards**
 
@@ -104,9 +107,12 @@ packages are optional peers so library consumers do not pay for the MCP SDK:
 }
 ```
 
-Every public API method has a tool; card tools return compact summaries by
-default and accept `detail: "full"` or `fields` for the raw payload. See the
-[MCP server](./DOCUMENTATION.md#mcp-server) section for the tool table.
+Every public API method has a tool. Card lookup, collection, random and search
+tools return compact summaries by default and accept `detail: "full"` or a
+top-level `fields` list for the raw payload; `autocomplete_card_name` returns
+the name strings and `get_card_manifest` returns manifest entries. See the
+[MCP server](./DOCUMENTATION.md#mcp-server) section for the tool table and
+limits.
 
 ## Contributing
 
