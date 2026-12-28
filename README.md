@@ -21,6 +21,7 @@
 
 - [Installation](#installation)
 - [Documentation](#documentation)
+- [MCP server](#mcp-server)
 - [Contributing](#contributing)
 
 ## Installation
@@ -35,17 +36,43 @@ npm install --save scryfall-api
 bun add scryfall-api
 ```
 
+The default entrypoint has no dependencies. To validate every response against
+the published types, install the optional `zod` peer and import
+`scryfall-api/strict`:
+
+```bash
+npm install --save scryfall-api zod
+```
+
+```typescript
+import StrictScryfallApi from 'scryfall-api/strict';
+
+const api = new StrictScryfallApi();
+```
+
+Both entrypoints expose the same API; see [Entrypoints](./DOCUMENTATION.md#entrypoints).
+The strict entrypoint rejects unknown fields in a response, so a field Scryfall
+adds later fails the call; use the default entrypoint if you do not want that.
+
 ## Documentation
 
 The library is ESM-only. Every example below imports it as an ES module.
 
 ```ts
-import scryfall from 'scryfall-api';
+import ScryfallApi from 'scryfall-api';
 
-scryfall.Cards.byName('Black Lotus').then(console.log);
+const api = new ScryfallApi();
+
+api.cards.byName('Black Lotus').then(console.log);
 ```
 
+The constructor takes an optional base transport and per-instance options
+(`fetcher`, `userAgent`, `maxRequestsPerSecond`, `now`, `sleep`); see
+[Configuration](./DOCUMENTATION.md#configuration).
+
 **If you only need Cards**
+
+The named exports still work on a shared default client:
 
 ```ts
 import { Cards } from 'scryfall-api';
@@ -54,6 +81,32 @@ Cards.byName('Black Lotus').then(console.log);
 ```
 
 Link to [full documentation.](./DOCUMENTATION.md)
+
+## MCP server
+
+The package also ships the `scryfall-api-mcp` binary, an MCP server over stdio
+built on the optional `@modelcontextprotocol/server` and `zod` peers. Both
+packages are optional peers so library consumers do not pay for the MCP SDK:
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "-y",
+    "-p",
+    "scryfall-api",
+    "-p",
+    "@modelcontextprotocol/server",
+    "-p",
+    "zod",
+    "scryfall-api-mcp"
+  ]
+}
+```
+
+Every public API method has a tool; card tools return compact summaries by
+default and accept `detail: "full"` or `fields` for the raw payload. See the
+[MCP server](./DOCUMENTATION.md#mcp-server) section for the tool table.
 
 ## Contributing
 
@@ -64,7 +117,7 @@ Thanks for wanting to help out! Here's the setup you'll have to do:
 Clone the project
 
 ```bash
-git clone git@github.com:MarioMH8/scryfall-api.git
+git clone https://github.com/MarioMH8/scryfall-api.git
 ```
 
 Go to the project directory

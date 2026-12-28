@@ -62,7 +62,9 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
     - [`Migrations.all(page?: number): Promise<ListResponse<Migration>>;` ](#migrationsallpage-number-promiselistresponsemigration)
     - [`Migrations.byId(id: string): Promise<Migration | undefined>;` ](#migrationsbyidid-string-promisemigration--undefined)
 - [Entrypoints](#entrypoints)
+- [MCP server](#mcp-server)
 - [Configuration](#configuration)
+    - [Instance options](#instance-options)
     - [User-Agent](#user-agent)
 
 ## Cards
@@ -704,7 +706,118 @@ the call with a `ZodError`, and a missing required field fails it too. If that i
 not what you want, use the default entrypoint. Both entrypoints export the same
 response types, option types and error classes.
 
+The default export is the `ScryfallApi` class, whose namespaces are `cards`,
+`sets`, `rulings`, `symbology`, `catalogs`, `bulkData` and `migrations`. The
+named exports `Cards`, `Sets`, `Rulings`, `Symbology`, `Catalogs`, `BulkDataApi`
+and `Migrations` keep working on top of a shared default client for backwards
+compatibility.
+
+## MCP server
+
+The `scryfall-api-mcp` binary exposes every public API method over MCP stdio.
+It is built on the optional `@modelcontextprotocol/server` and `zod` peers; see
+the README for the `npx` configuration.
+
+Card tools return a compact summary by default (ids, names, set, costs, type
+line, text, power/toughness and colours) and accept `detail: "full"` or a
+top-level `fields` list for the raw payload. `search_cards` returns one page by
+default or `limit` cards across pages. `get_card_manifest` returns the first 20
+entries of a manifest page unless `limit` is given (max 100). Catalog tools cap
+their values at 100 unless `limit` is given and accept a case-insensitive
+`filter`.
+
+Card tools:
+
+| Tool | Library method |
+|---|---|
+| `get_card_by_id` | `cards.byId` |
+| `get_card_by_arena_id` | `cards.byArenaId` |
+| `get_card_by_cardmarket_id` | `cards.byCardmarketId` |
+| `get_card_by_mtgo_id` | `cards.byMtgoId` |
+| `get_card_by_multiverse_id` | `cards.byMultiverseId` |
+| `get_card_by_tcgplayer_id` | `cards.byTcgPlayerId` |
+| `get_card_by_name` | `cards.byName` |
+| `get_card_by_set` | `cards.bySet` |
+| `get_cards_collection` | `cards.collection` |
+| `get_card_manifest` | `cards.manifest` |
+| `get_random_card` | `cards.random` |
+| `search_cards` | `cards.search` |
+| `autocomplete_card_name` | `cards.autoCompleteName` |
+
+Set and ruling tools:
+
+| Tool | Library method |
+|---|---|
+| `list_sets` | `sets.all` |
+| `get_set_by_code` | `sets.byCode` |
+| `get_set_by_id` | `sets.byId` |
+| `get_set_by_tcgplayer_id` | `sets.byTcgPlayerId` |
+| `get_rulings_by_card_id` | `rulings.byId` |
+| `get_rulings_by_arena_id` | `rulings.byArenaId` |
+| `get_rulings_by_mtgo_id` | `rulings.byMtgoId` |
+| `get_rulings_by_multiverse_id` | `rulings.byMultiverseId` |
+| `get_rulings_by_set` | `rulings.bySet` |
+
+Symbology, bulk data and migration tools:
+
+| Tool | Library method |
+|---|---|
+| `list_symbology` | `symbology.all` |
+| `parse_mana_cost` | `symbology.parseMana` |
+| `list_bulk_data` | `bulkData.all` |
+| `get_bulk_data_by_id` | `bulkData.byId` |
+| `get_bulk_data_by_type` | `bulkData.byType` |
+| `list_migrations` | `migrations.all` |
+| `get_migration_by_id` | `migrations.byId` |
+
+Catalog tools:
+
+| Tool | Library method |
+|---|---|
+| `list_ability_words` | `catalogs.abilityWords` |
+| `list_artifact_types` | `catalogs.artifactTypes` |
+| `list_artist_names` | `catalogs.artistNames` |
+| `list_card_names` | `catalogs.cardNames` |
+| `list_card_types` | `catalogs.cardTypes` |
+| `list_creature_types` | `catalogs.creatureTypes` |
+| `list_enchantment_types` | `catalogs.enchantmentTypes` |
+| `list_flavor_words` | `catalogs.flavorWords` |
+| `list_keyword_abilities` | `catalogs.keywordAbilities` |
+| `list_keyword_actions` | `catalogs.keywordActions` |
+| `list_land_types` | `catalogs.landTypes` |
+| `list_loyalties` | `catalogs.loyalties` |
+| `list_planeswalker_types` | `catalogs.planeswalkerTypes` |
+| `list_powers` | `catalogs.powers` |
+| `list_spell_types` | `catalogs.spellTypes` |
+| `list_supertypes` | `catalogs.supertypes` |
+| `list_toughnesses` | `catalogs.toughnesses` |
+| `list_watermarks` | `catalogs.watermarks` |
+| `list_word_bank` | `catalogs.wordBank` |
+
 ## Configuration
+
+### Instance options
+
+```ts
+import ScryfallApi from 'scryfall-api';
+
+const api = new ScryfallApi({
+  fetcher: myFetch, // base transport, defaults to the global fetch
+  maxRequestsPerSecond: 10, // global budget per instance (default 10)
+  userAgent: 'MyApp/1.2.3 (+https://example.com)',
+});
+```
+
+- `fetcher` — base transport used for every request; defaults to the global
+  `fetch`. The card lookup buckets (2/s each) and the manifest (10/min) keep
+  their own lower limits on top of the global one.
+- `userAgent` — takes precedence over the process-wide `setUserAgent()` value.
+- `maxRequestsPerSecond` — global request budget per instance.
+- `now` and `sleep` — clock hooks for the rate limiter, useful in tests.
+
+Two `ScryfallApi` instances do not share budgets. The legacy named exports share
+one default client, so they keep sharing one global budget. `createFetcher` and
+`setUserAgent` remain exported from the default entrypoint.
 
 ### User-Agent
 
