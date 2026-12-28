@@ -175,6 +175,15 @@ describe('ScryfallApi wiring', () => {
 		expect(clock.sleeps).toEqual([100]);
 	});
 
+	it('counts every bucket against the shared global budget', async () => {
+		const { api, clock } = createApi([card, card]);
+
+		await api.cards.byId('id');
+		await api.cards.random();
+
+		expect(clock.sleeps).toEqual([100]);
+	});
+
 	it('paces the manifest bucket at one request every six seconds', async () => {
 		const { api, clock } = createApi([{ data: [] }, { data: [] }]);
 
@@ -227,7 +236,7 @@ describe('ScryfallApi wiring', () => {
 		expect(await api.rulings.bySet('lea', 1)).toEqual([]);
 		expect(await api.symbology.all()).toEqual([]);
 		expect(await api.bulkData.all()).toEqual([]);
-		expect(await api.migrations.all()).toEqual([] as unknown as ListResponse<Migration>);
+		expect(await api.migrations.all()).toEqual({ data: [] } as unknown as ListResponse<Migration>);
 
 		expect(requests.map(request => new URL(request.url).pathname)).toEqual([
 			'/catalog/card-names',

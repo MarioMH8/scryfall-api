@@ -50,16 +50,10 @@ interface FetcherOptions {
  * rate.
  */
 class ScryfallFetcher {
-	constructor(private readonly options: FetcherOptions = {}) {}
+	private readonly retryingFetch: FetcherType;
 
-	create(maxRequestsPerSecond?: number): TFetcher {
-		const {
-			fetch: fetchFunction,
-			globalRequestsPerSecond = defaultRequestsPerSecond,
-			now,
-			sleep,
-			userAgent,
-		} = this.options;
+	constructor(private readonly options: FetcherOptions = {}) {
+		const { fetch: fetchFunction, globalRequestsPerSecond = defaultRequestsPerSecond, now, sleep } = options;
 		/*
 		 * The default transport resolves the global `fetch` on every request so a
 		 * test stub (or a polyfill loaded later) reaches readers created at import time.
@@ -72,12 +66,16 @@ class ScryfallFetcher {
 			now,
 			sleep,
 		});
-		const retryingFetch = createRetryFetcher(globallyLimitedFetch);
+		this.retryingFetch = createRetryFetcher(globallyLimitedFetch);
+	}
+
+	create(maxRequestsPerSecond?: number): TFetcher {
+		const { globalRequestsPerSecond = defaultRequestsPerSecond, now, sleep, userAgent } = this.options;
 		const limit = maxRequestsPerSecond ?? globalRequestsPerSecond;
 		const simpleFetcher =
 			limit === globalRequestsPerSecond
-				? retryingFetch
-				: createDebounceFetcher(retryingFetch, { maxRequestsPerSecond: limit, now, sleep });
+				? this.retryingFetch
+				: createDebounceFetcher(this.retryingFetch, { maxRequestsPerSecond: limit, now, sleep });
 
 		return async function fetcher<TData>(
 			apiPath: TOrArrayOfT<number | string | undefined>,
