@@ -10,6 +10,13 @@ export default hexadrop(
 		},
 	},
 	{
+		files: ['src/schema/**/*.ts'],
+		rules: {
+			'import/prefer-default-export': 'off',
+			'typescript/explicit-module-boundary-types': 'off',
+		},
+	},
+	{
 		files: ['**/*.md/*.ts', '**/*.md/*.js'],
 		rules: {
 			'import/no-commonjs': 'off',

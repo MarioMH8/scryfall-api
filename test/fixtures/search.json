@@ -1,0 +1,156 @@
+{
+	"object": "list",
+	"total_cards": 1,
+	"has_more": false,
+	"data": [
+		{
+			"object": "card",
+			"id": "b0faa7f2-b547-42c4-a810-839da50dadfe",
+			"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
+			"multiverse_ids": [
+				3
+			],
+			"mtgo_id": 347,
+			"tcgplayer_id": 1042,
+			"cardmarket_id": 5465,
+			"name": "Black Lotus",
+			"lang": "en",
+			"released_at": "1993-08-05",
+			"uri": "https://api.scryfall.com/cards/b0faa7f2-b547-42c4-a810-839da50dadfe",
+			"scryfall_uri": "https://scryfall.com/card/lea/232/black-lotus?utm_source=api",
+			"layout": "normal",
+			"highres_image": true,
+			"image_status": "highres_scan",
+			"image_updated_at": "2026-07-13T13:17:49Z",
+			"image_uris": {
+				"small": "https://cards.scryfall.io/small/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669",
+				"normal": "https://cards.scryfall.io/normal/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669",
+				"large": "https://cards.scryfall.io/large/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669",
+				"png": "https://cards.scryfall.io/png/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.png?1783948669",
+				"art_crop": "https://cards.scryfall.io/art_crop/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669",
+				"border_crop": "https://cards.scryfall.io/border_crop/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669",
+				"thumb": "https://cards.scryfall.io/thumb/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.webp?1783948669",
+				"grid": "https://cards.scryfall.io/grid/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.webp?1783948669",
+				"display": "https://cards.scryfall.io/display/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.webp?1783948669",
+				"art": "https://cards.scryfall.io/art/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.webp?1783948669",
+				"crop": "https://cards.scryfall.io/crop/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.webp?1783948669",
+				"jpeg": "https://cards.scryfall.io/normal/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg?1783948669"
+			},
+			"mana_cost": "{0}",
+			"cmc": 0.0,
+			"type_line": "Artifact",
+			"oracle_text": "{T}, Sacrifice this artifact: Add three mana of any one color.",
+			"colors": [],
+			"color_identity": [],
+			"keywords": [],
+			"produced_mana": [
+				"B",
+				"G",
+				"R",
+				"U",
+				"W"
+			],
+			"all_parts": [
+				{
+					"object": "related_card",
+					"id": "b0faa7f2-b547-42c4-a810-839da50dadfe",
+					"component": "combo_piece",
+					"name": "Black Lotus",
+					"type_line": "Artifact",
+					"uri": "https://api.scryfall.com/cards/b0faa7f2-b547-42c4-a810-839da50dadfe"
+				},
+				{
+					"object": "related_card",
+					"id": "85f81500-1b1b-47e7-93a1-db5f6de95e87",
+					"component": "combo_piece",
+					"name": "Arzakon",
+					"type_line": "Legendary Planeswalker — Arzakon",
+					"uri": "https://api.scryfall.com/cards/85f81500-1b1b-47e7-93a1-db5f6de95e87"
+				}
+			],
+			"legalities": {
+				"standard": "not_legal",
+				"future": "not_legal",
+				"historic": "not_legal",
+				"timeless": "not_legal",
+				"gladiator": "not_legal",
+				"pioneer": "not_legal",
+				"modern": "not_legal",
+				"legacy": "banned",
+				"pauper": "not_legal",
+				"vintage": "restricted",
+				"penny": "not_legal",
+				"commander": "banned",
+				"oathbreaker": "banned",
+				"standardbrawl": "not_legal",
+				"brawl": "not_legal",
+				"competitivebrawl": "not_legal",
+				"alchemy": "not_legal",
+				"paupercommander": "not_legal",
+				"duel": "banned",
+				"oldschool": "restricted",
+				"premodern": "not_legal",
+				"predh": "banned",
+				"tlr": "banned"
+			},
+			"games": [
+				"paper",
+				"mtgo"
+			],
+			"reserved": true,
+			"game_changer": false,
+			"foil": false,
+			"nonfoil": true,
+			"finishes": [
+				"nonfoil"
+			],
+			"oversized": false,
+			"promo": false,
+			"reprint": false,
+			"variation": false,
+			"set_id": "288bd996-960e-448b-a187-9504c1930c2c",
+			"set": "lea",
+			"set_name": "Limited Edition Alpha",
+			"set_type": "core",
+			"set_uri": "https://api.scryfall.com/sets/288bd996-960e-448b-a187-9504c1930c2c",
+			"set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Alea&unique=prints",
+			"scryfall_set_uri": "https://scryfall.com/sets/lea?utm_source=api",
+			"rulings_uri": "https://api.scryfall.com/cards/b0faa7f2-b547-42c4-a810-839da50dadfe/rulings",
+			"prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5089ec1a-f881-4d55-af14-5d996171203b&unique=prints",
+			"collector_number": "232",
+			"digital": false,
+			"rarity": "rare",
+			"card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+			"artist": "Christopher Rush",
+			"artist_ids": [
+				"c96773f0-346c-4f7d-9271-2d98cc5d86e1"
+			],
+			"illustration_id": "54436824-977b-4dc7-8de1-8498e73e5ef2",
+			"border_color": "black",
+			"frame": "1993",
+			"full_art": false,
+			"textless": false,
+			"booster": true,
+			"story_spotlight": false,
+			"prices": {
+				"usd": null,
+				"usd_foil": null,
+				"usd_etched": null,
+				"eur": "33768.47",
+				"eur_foil": null,
+				"tix": "491.06"
+			},
+			"related_uris": {
+				"gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=3&printed=false",
+				"tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBlack%2BLotus",
+				"tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBlack%2BLotus",
+				"edhrec": "https://edhrec.com/route/?cc=Black+Lotus"
+			},
+			"purchase_uris": {
+				"tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F1042%3Fpage%3D1",
+				"cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=5465&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+				"cardhoarder": "https://www.cardhoarder.com/cards/347?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+			}
+		}
+	]
+}

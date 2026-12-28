@@ -61,6 +61,7 @@ make an issue! See [SUPPORT.md](./SUPPORT.md).
 - [Migrations](#migrations)
     - [`Migrations.all(page?: number): Promise<ListResponse<Migration>>;` ](#migrationsallpage-number-promiselistresponsemigration)
     - [`Migrations.byId(id: string): Promise<Migration | undefined>;` ](#migrationsbyidid-string-promisemigration--undefined)
+- [Entrypoints](#entrypoints)
 - [Configuration](#configuration)
     - [User-Agent](#user-agent)
 
@@ -675,6 +676,33 @@ import { Migrations } from 'scryfall-api';
 
 Migrations.byId('c0793a29-fc56-4af9-b334-ec9b012a9433').then(migration => console.log(migration?.migration_strategy)); // merge
 ```
+
+## Entrypoints
+
+The package ships two entrypoints with the same API and options:
+
+- `scryfall-api` (default) has no runtime dependencies. It parses JSON with the
+  date reviver and trusts the published TypeScript types; a payload that drifts
+  from them is cast and reaches your code as-is.
+- `scryfall-api/strict` parses every response against a zod schema. Install the
+  optional `zod` peer and choose it when you want payload drift to fail loudly:
+
+```bash
+npm install --save scryfall-api zod
+```
+
+```ts
+import StrictScryfallApi from 'scryfall-api/strict';
+
+const api = new StrictScryfallApi();
+const card = await api.cards.byId('9ea8179a-d3c9-4cdc-a5b5-68cc73279050');
+```
+
+The schemas are **strict objects**: an unknown field — including a field Scryfall
+adds to a response later, which is a backwards-compatible server change — fails
+the call with a `ZodError`, and a missing required field fails it too. If that is
+not what you want, use the default entrypoint. Both entrypoints export the same
+response types, option types and error classes.
 
 ## Configuration
 

@@ -110,13 +110,15 @@ interface CardPrint {
 	attraction_lights?: Nullable<number[]>;
 	booster: boolean;
 	border_color: BorderColor;
-	card_back_id: string;
+	card_back_id?: Nullable<string>;
 	collector_number: string;
 	content_warning?: Nullable<boolean>;
 	digital: boolean;
 	finishes: Finish[];
 	flavor_name?: Nullable<string>;
 	flavor_text?: Nullable<string>;
+	// Legacy booleans Scryfall still sends on every card object.
+	foil?: boolean | undefined;
 	frame: Frame;
 	frame_effects?: Nullable<FrameEffect[]>;
 	full_art: boolean;
@@ -125,8 +127,9 @@ interface CardPrint {
 	illustration_id?: Nullable<string>;
 	image_status: ImageStatus;
 	image_uris?: Nullable<ImageUris>;
+	nonfoil?: boolean | undefined;
 	oversized: boolean;
-	preview?: Preview;
+	preview?: Preview | undefined;
 	prices: Prices;
 	printed_name?: Nullable<string>;
 	printed_text?: Nullable<string>;
