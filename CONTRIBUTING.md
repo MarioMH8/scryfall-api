@@ -93,31 +93,35 @@ bun run dev
 
 ### Tests
 
-`bun run test` runs the offline suite: the fetcher tests and the type contracts.
-It needs no network, and it is the suite CI runs on every pull request.
+`bun run test` runs the offline suite under `test/`: the fetcher tests, the type
+contracts, the API wiring tests and the schema tests. It needs no network, and
+it is the suite CI runs on every pull request.
 
 ```bash
 bun run test
 ```
 
-`bun run test:live` runs every test, including the ones that query
-`api.scryfall.com`. Run it before opening a pull request and avoid running it
-several times in a row: Scryfall rate-limits the API and a blocked application
-stops answering tests.
+`bun run test:e2e` runs the live suite under `e2e/`: every test there queries
+`api.scryfall.com` with the default and strict entrypoints. Run it manually
+before opening a pull request that touches the transport, the schemas or the
+MCP server, and avoid running it several times in a row: Scryfall rate-limits
+the API and a blocked application stops answering tests. It is not part of CI
+and no workflow schedules it.
 
 ```bash
-bun run test:live
+bun run test:e2e
 ```
 
 Run a single file:
 
 ```bash
 bun test ./test/specific-file.test.ts
+bun test ./e2e/card.e2e.ts
 ```
 
-> Keep the split: `test/fetcher.*.test.ts` and `test/*.types.test.ts` must stay
-> offline, because they are what `bun run test` and CI execute. Anything that
-> talks to the API goes in its own file and stays out of that glob.
+> Keep the split: everything under `test/` must stay offline because
+> `bun run test` and CI execute the whole folder. Anything that talks to the API
+> lives under `e2e/` and is only run by `bun run test:e2e`.
 
 ## Commit Convention
 

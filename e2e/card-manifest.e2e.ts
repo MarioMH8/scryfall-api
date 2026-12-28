@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { Cards } from '../src';
+import ScryfallApi from '../src';
+
+const api = new ScryfallApi();
 
 describe('scryfall-api', () => {
 	describe('Cards', () => {
 		describe('manifest', () => {
 			it('returns the first page of the manifest', async () => {
-				const page = await Cards.manifest();
+				const page = await api.cards.manifest();
 
 				expect(page.total_cards).toBeGreaterThan(1000);
 				expect(page.data.length).toBeGreaterThan(0);
