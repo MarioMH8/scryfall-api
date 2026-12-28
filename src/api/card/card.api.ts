@@ -1,27 +1,17 @@
 import { UnknownScryfallError } from '../../error';
-import fetcher, { MagicPageResult } from '../../fetcher';
-import { createFetcher } from '../../fetcher/fetcher';
+import { MagicPageResult } from '../../fetcher';
+import type { TFetcher } from '../../fetcher/fetcher';
+import defaultReader from '../../reader/default.reader';
+import type { ResponseReader } from '../../reader/response-reader.type';
 import type { ListResponse } from '../../response';
 import type { CardIdentifier } from '../card-identifier';
-import type { Catalog } from '../catalog';
 import type { Card } from './card.types';
 import type { ManifestEntry } from './card-manifest.types';
 import type { CardSearch } from './card-search.types';
 
-/*
- * https://scryfall.com/docs/api/rate-limits
- * These endpoints allow 2 requests per second, and each one has its own budget
- */
-const cardsPerSecond = 2;
-
-const collectionFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
-const namedFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
-const randomFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
-const searchFetcher = createFetcher({ maxRequestsPerSecond: cardsPerSecond });
-// The manifest endpoint allows 10 requests per minute, which is one request every 6 seconds
-const manifestFetcher = createFetcher({ maxRequestsPerSecond: 1 / 6 });
-
 class CardApi {
+	constructor(private readonly reader: ResponseReader = defaultReader) {}
+
 	/*
 	 * Returns up to 20 full English card names that could be autocompletions of the given string parameter.
 	 * @param {string} name
@@ -30,8 +20,9 @@ class CardApi {
 	 * 	A list of up to 20 full English card names.
 	 */
 	public async autoCompleteName(name: string): Promise<string[]> {
-		const result = await fetcher<Catalog>('cards/autocomplete', {
-			q: name,
+		const result = await this.reader.json('cardsAutoComplete', {
+			parameters: { q: name },
+			path: 'cards/autocomplete',
 		});
 
 		return result?.data ?? [];
@@ -45,7 +36,7 @@ class CardApi {
 	 * 	Returns a single card or undefined if no card is found.
 	 */
 	public async byArenaId(id: number): Promise<Card | undefined> {
-		return fetcher<Card>(['cards/arena', id]);
+		return this.reader.json('cardsByArenaId', { path: ['cards/arena', id] });
 	}
 
 	/*
@@ -56,26 +47,26 @@ class CardApi {
 	 * 	Returns a single card or undefined if no card is found.
 	 */
 	public async byCardmarketId(id: number): Promise<Card | undefined> {
-		return fetcher<Card>(['cards', 'cardmarket', id]);
+		return this.reader.json('cardsByCardmarketId', { path: ['cards', 'cardmarket', id] });
 	}
 
 	/*
 	 * Returns a single card with the given Scryfall ID.
-	 * @param {number} id
+	 * @param {string} id
 	 * 	The Scryfall ID.
 	 * @returns {Promise<Card | undefined>}
 	 * 	Returns a single card or undefined if no card is found.
 	 */
 	public async byId(id: string): Promise<Card | undefined> {
-		return fetcher<Card>(['cards', id]);
+		return this.reader.json('cardsById', { path: ['cards', id] });
 	}
 
 	public async byMtgoId(id: number): Promise<Card | undefined> {
-		return fetcher<Card>(['cards/mtgo', id]);
+		return this.reader.json('cardsByMtgoId', { path: ['cards/mtgo', id] });
 	}
 
 	public async byMultiverseId(id: number): Promise<Card | undefined> {
-		return fetcher<Card>(['cards/multiverse', id]);
+		return this.reader.json('cardsByMultiverseId', { path: ['cards/multiverse', id] });
 	}
 
 	public async byName(name: string, isFuzzySearch?: boolean): Promise<Card | undefined>;
@@ -90,23 +81,27 @@ class CardApi {
 			s = undefined;
 		}
 
-		return namedFetcher<Card>('cards/named', {
-			[isF ? 'fuzzy' : 'exact']: name,
-			set: s,
+		return this.reader.json('cardsByName', {
+			bucket: 'named',
+			parameters: {
+				[isF ? 'fuzzy' : 'exact']: name,
+				set: s,
+			},
+			path: 'cards/named',
 		});
 	}
 
 	public async bySet(set: string, collectorNumber: number | string, lang?: string): Promise<Card | undefined> {
-		const path = ['cards', set, collectorNumber];
+		const path: (number | string)[] = ['cards', set, collectorNumber];
 		if (lang) {
 			path.push(lang);
 		}
 
-		return fetcher<Card>(path);
+		return this.reader.json('cardsBySet', { path });
 	}
 
 	public async byTcgPlayerId(id: number): Promise<Card | undefined> {
-		return fetcher<Card>(['cards/tcgplayer', id]);
+		return this.reader.json('cardsByTcgPlayerId', { path: ['cards/tcgplayer', id] });
 	}
 
 	public async collection(...identifiers: CardIdentifier[]): Promise<Card[]> {
@@ -117,11 +112,12 @@ class CardApi {
 			 * and split it into 75 card-max requests
 			 */
 			const collectionSection = { identifiers: identifiers.slice(index, index + 75) };
-			const result = await collectionFetcher<ListResponse<Card, CardIdentifier>>(
-				'cards/collection',
-				undefined,
-				collectionSection
-			);
+			// eslint-disable-next-line no-await-in-loop -- the endpoint enforces the 75-card batch size and its own rate budget
+			const result = await this.reader.json('cardsCollection', {
+				body: collectionSection,
+				bucket: 'collection',
+				path: 'cards/collection',
+			});
 			cards.push(...(result?.data ?? []));
 		}
 
@@ -141,7 +137,11 @@ class CardApi {
 		order?: 'imageupdated' | 'released';
 		page?: number;
 	}): Promise<ListResponse<ManifestEntry>> {
-		const result = await manifestFetcher<ListResponse<ManifestEntry>>('cards/manifest', { ...options });
+		const result = await this.reader.json('cardsManifest', {
+			bucket: 'manifest',
+			parameters: { ...options },
+			path: 'cards/manifest',
+		});
 
 		if (!result) {
 			/*
@@ -155,10 +155,29 @@ class CardApi {
 	}
 
 	public async random(): Promise<Card> {
-		return randomFetcher<Card>('cards/random') as Promise<Card>;
+		const card = await this.reader.json('cardsRandom', { bucket: 'random', path: 'cards/random' });
+
+		// Same runtime answer as the old cast: undefined when Scryfall answers not_found.
+		return card ?? (undefined as unknown as Card);
 	}
 
 	public search(query: string, options?: CardSearch | number): MagicPageResult<Card> {
+		/*
+		 * MagicPageResult pages a fetcher; the adapter routes each page through the
+		 * reader so the strict entrypoint validates every search answer as well.
+		 */
+		const searchFetcher = (async (
+			apiPath: Parameters<TFetcher>[0],
+			parameters?: Parameters<TFetcher>[1],
+			body?: Parameters<TFetcher>[2]
+		) =>
+			await this.reader.json('cardsSearch', {
+				bucket: 'search',
+				...(body !== undefined && { body }),
+				...(parameters !== undefined && { parameters }),
+				path: apiPath,
+			})) as TFetcher;
+
 		return new MagicPageResult<Card>(
 			'cards/search',
 			{
@@ -172,4 +191,5 @@ class CardApi {
 
 const cards = new CardApi();
 
+export { CardApi };
 export default cards;
