@@ -35,9 +35,7 @@ interface CreateFetcherOptions {
 	userAgent?: string | undefined;
 }
 
-type FetcherFactory = (maxRequestsPerSecond?: number) => TFetcher;
-
-interface FetcherFactoryOptions {
+interface FetcherOptions {
 	fetch?: FetcherType | undefined;
 	globalRequestsPerSecond?: number | undefined;
 	now?: (() => number) | undefined;
@@ -45,33 +43,37 @@ interface FetcherFactoryOptions {
 	userAgent?: string | undefined;
 }
 
-/*
- * Builds a factory so several endpoint budgets share one global limit.
- * Every request counts against Scryfall's global limit, so the inner debounce
- * is created once and every endpoint bucket wraps it with its own rate.
+/**
+ * Builds Scryfall fetchers sharing one global limit: every request counts
+ * against Scryfall's global limit, so the inner debounce is created once and
+ * every endpoint bucket created by the same instance wraps it with its own
+ * rate.
  */
-function createFetcherFactory({
-	fetch: fetchFunction,
-	globalRequestsPerSecond = defaultRequestsPerSecond,
-	now,
-	sleep,
-	userAgent,
-}: FetcherFactoryOptions = {}): FetcherFactory {
-	/*
-	 * The default transport resolves the global `fetch` on every request so a
-	 * test stub (or a polyfill loaded later) reaches readers created at import time.
-	 */
-	const baseFetch: FetcherType =
-		fetchFunction ??
-		(((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init)) as unknown as FetcherType);
-	const globallyLimitedFetch = createDebounceFetcher(baseFetch, {
-		maxRequestsPerSecond: globalRequestsPerSecond,
-		now,
-		sleep,
-	});
-	const retryingFetch = createRetryFetcher(globallyLimitedFetch);
+class ScryfallFetcher {
+	constructor(private readonly options: FetcherOptions = {}) {}
 
-	return (limit = globalRequestsPerSecond) => {
+	create(maxRequestsPerSecond?: number): TFetcher {
+		const {
+			fetch: fetchFunction,
+			globalRequestsPerSecond = defaultRequestsPerSecond,
+			now,
+			sleep,
+			userAgent,
+		} = this.options;
+		/*
+		 * The default transport resolves the global `fetch` on every request so a
+		 * test stub (or a polyfill loaded later) reaches readers created at import time.
+		 */
+		const baseFetch: FetcherType =
+			fetchFunction ??
+			(((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init)) as unknown as FetcherType);
+		const globallyLimitedFetch = createDebounceFetcher(baseFetch, {
+			maxRequestsPerSecond: globalRequestsPerSecond,
+			now,
+			sleep,
+		});
+		const retryingFetch = createRetryFetcher(globallyLimitedFetch);
+		const limit = maxRequestsPerSecond ?? globalRequestsPerSecond;
 		const simpleFetcher =
 			limit === globalRequestsPerSecond
 				? retryingFetch
@@ -129,23 +131,17 @@ function createFetcherFactory({
 				throw error;
 			}
 		};
-	};
+	}
 }
 
-function createFetcher(options: CreateFetcherOptions = {}): TFetcher {
-	const { maxRequestsPerSecond, ...factoryOptions } = options;
+// Kept as a callable export for the pre-instance public API.
+const createFetcher = (options: CreateFetcherOptions = {}): TFetcher => {
+	const { maxRequestsPerSecond, ...fetcherOptions } = options;
 
-	return createFetcherFactory(factoryOptions)(maxRequestsPerSecond);
-}
+	return new ScryfallFetcher(fetcherOptions).create(maxRequestsPerSecond);
+};
 
 const fetcher = createFetcher();
 
-export {
-	createFetcher,
-	createFetcherFactory,
-	type CreateFetcherOptions,
-	type FetcherFactory,
-	type FetcherFactoryOptions,
-	type TFetcher,
-};
+export { createFetcher, type CreateFetcherOptions, type FetcherOptions, ScryfallFetcher, type TFetcher };
 export default fetcher;

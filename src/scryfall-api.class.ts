@@ -6,7 +6,7 @@ import { RulingApi } from './api/ruling/ruling.api';
 import { SetApi } from './api/set/set.api';
 import { SymbologyApi } from './api/symbology/symbology.api';
 import type { FetcherBuckets } from './fetcher/fetcher.buckets';
-import { createBucketFetchers } from './fetcher/fetcher.buckets';
+import { ScryfallFetcherBuckets } from './fetcher/fetcher.buckets';
 import type { FetcherType } from './fetcher/fetcher.type';
 import JsonReader from './reader/json.reader';
 import type { ResponseReader } from './reader/response-reader.type';
@@ -53,7 +53,7 @@ class ScryfallApi {
 	readonly symbology: SymbologyApi;
 
 	constructor(options: ScryfallApiOptions = {}) {
-		const buckets = createBucketFetchers({
+		const buckets = ScryfallFetcherBuckets.create({
 			...(options.fetcher !== undefined && { fetch: options.fetcher }),
 			...(options.maxRequestsPerSecond !== undefined && {
 				maxRequestsPerSecond: options.maxRequestsPerSecond,

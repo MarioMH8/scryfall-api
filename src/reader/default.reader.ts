@@ -1,4 +1,4 @@
-import { createBucketFetchers } from '../fetcher/fetcher.buckets';
+import { ScryfallFetcherBuckets } from '../fetcher/fetcher.buckets';
 import JsonReader from './json.reader';
 
 /*
@@ -6,6 +6,6 @@ import JsonReader from './json.reader';
  * sharing one global rate-limit budget, exactly like the module-scoped fetchers
  * they replace. Instances created with `new ScryfallApi()` build their own.
  */
-const defaultReader = new JsonReader(createBucketFetchers());
+const defaultReader = new JsonReader(ScryfallFetcherBuckets.create());
 
 export default defaultReader;

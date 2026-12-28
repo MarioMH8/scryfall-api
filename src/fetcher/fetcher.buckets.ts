@@ -1,5 +1,5 @@
-import type { CreateFetcherOptions, FetcherFactory, TFetcher } from './fetcher';
-import { createFetcherFactory } from './fetcher';
+import type { CreateFetcherOptions, TFetcher } from './fetcher';
+import { ScryfallFetcher } from './fetcher';
 
 /*
  * https://scryfall.com/docs/api/rate-limits
@@ -18,21 +18,23 @@ const bucketLimits = {
 type FetcherBucket = keyof typeof bucketLimits;
 type FetcherBuckets = Record<FetcherBucket, TFetcher>;
 
-function createBucketFetchers(options: CreateFetcherOptions = {}): FetcherBuckets {
-	const { maxRequestsPerSecond, ...factoryOptions } = options;
-	const factory: FetcherFactory = createFetcherFactory({
-		...factoryOptions,
-		...(maxRequestsPerSecond !== undefined && { globalRequestsPerSecond: maxRequestsPerSecond }),
-	});
+class ScryfallFetcherBuckets {
+	static create(options: CreateFetcherOptions = {}): FetcherBuckets {
+		const { maxRequestsPerSecond, ...fetcherOptions } = options;
+		const fetcher = new ScryfallFetcher({
+			...fetcherOptions,
+			...(maxRequestsPerSecond !== undefined && { globalRequestsPerSecond: maxRequestsPerSecond }),
+		});
 
-	return {
-		collection: factory(bucketLimits.collection),
-		global: factory(bucketLimits.global),
-		manifest: factory(bucketLimits.manifest),
-		named: factory(bucketLimits.named),
-		random: factory(bucketLimits.random),
-		search: factory(bucketLimits.search),
-	};
+		return {
+			collection: fetcher.create(bucketLimits.collection),
+			global: fetcher.create(bucketLimits.global),
+			manifest: fetcher.create(bucketLimits.manifest),
+			named: fetcher.create(bucketLimits.named),
+			random: fetcher.create(bucketLimits.random),
+			search: fetcher.create(bucketLimits.search),
+		};
+	}
 }
 
-export { createBucketFetchers, type FetcherBucket, type FetcherBuckets };
+export { type FetcherBucket, type FetcherBuckets, ScryfallFetcherBuckets };
