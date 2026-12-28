@@ -5,7 +5,7 @@ import { BulkDataSchema } from '../schema/bulk-data.schema';
 import { CardSchema, ManifestEntrySchema } from '../schema/card.schema';
 import { CardIdentifierSchema } from '../schema/card-identifier.schema';
 import { CatalogSchema } from '../schema/catalog.schema';
-import { listResponseSchema, listResponseWithNotFoundSchema } from '../schema/list.schema';
+import ListResponseSchemas from '../schema/list.schema';
 import { MigrationSchema } from '../schema/migration.schema';
 import { RulingSchema } from '../schema/ruling.schema';
 import { SetSchema } from '../schema/set.schema';
@@ -18,14 +18,14 @@ import { ManaCostSchema, SymbologySchema } from '../schema/symbology.schema';
  */
 type ContractSchemas = { [Key in ContractKey]: z.ZodType<ContractMap[Key]> };
 
-const BulkDataListSchema = listResponseSchema(BulkDataSchema);
-const CardListSchema = listResponseSchema(CardSchema);
-const CardCollectionSchema = listResponseWithNotFoundSchema(CardSchema, CardIdentifierSchema);
-const RulingListSchema = listResponseSchema(RulingSchema);
-const SetListSchema = listResponseSchema(SetSchema);
-const SymbologyListSchema = listResponseSchema(SymbologySchema);
-const ManifestListSchema = listResponseSchema(ManifestEntrySchema);
-const MigrationListSchema = listResponseSchema(MigrationSchema);
+const BulkDataListSchema = ListResponseSchemas.create(BulkDataSchema);
+const CardListSchema = ListResponseSchemas.create(CardSchema);
+const CardCollectionSchema = ListResponseSchemas.createWithNotFound(CardSchema, CardIdentifierSchema);
+const RulingListSchema = ListResponseSchemas.create(RulingSchema);
+const SetListSchema = ListResponseSchemas.create(SetSchema);
+const SymbologyListSchema = ListResponseSchemas.create(SymbologySchema);
+const ManifestListSchema = ListResponseSchemas.create(ManifestEntrySchema);
+const MigrationListSchema = ListResponseSchemas.create(MigrationSchema);
 
 const CONTRACT_SCHEMAS = {
 	bulkDataAll: BulkDataListSchema,

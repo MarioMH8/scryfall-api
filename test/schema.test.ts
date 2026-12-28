@@ -6,8 +6,7 @@ import {
 	CardIdentifierSchema,
 	CardSchema,
 	CatalogSchema,
-	listResponseSchema,
-	listResponseWithNotFoundSchema,
+	ListResponseSchemas,
 	ManifestEntrySchema,
 	MigrationSchema,
 	RulingSchema,
@@ -58,7 +57,7 @@ describe('recorded payload schemas', () => {
 	});
 
 	it('parses a real ruling list', () => {
-		const parsed = listResponseSchema(RulingSchema).parse(rulingsFixture);
+		const parsed = ListResponseSchemas.create(RulingSchema).parse(rulingsFixture);
 
 		expect(parsed.data.length).toBeGreaterThan(0);
 		expect(parsed.data[0]?.published_at).toBeInstanceOf(Date);
@@ -71,39 +70,41 @@ describe('recorded payload schemas', () => {
 	});
 
 	it('parses a real symbology list', () => {
-		const parsed = listResponseSchema(SymbologySchema).parse(symbologyFixture);
+		const parsed = ListResponseSchemas.create(SymbologySchema).parse(symbologyFixture);
 
 		expect(parsed.data.length).toBeGreaterThan(0);
 	});
 
 	it('parses a real bulk data list', () => {
-		const parsed = listResponseSchema(BulkDataSchema).parse(bulkDataFixture);
+		const parsed = ListResponseSchemas.create(BulkDataSchema).parse(bulkDataFixture);
 
 		expect(parsed.data[0]?.object).toBe('bulk_data');
 		expect(parsed.data[0]?.updated_at).toBeString();
 	});
 
 	it('parses a real migration list', () => {
-		const parsed = listResponseSchema(MigrationSchema).parse(migrationsFixture);
+		const parsed = ListResponseSchemas.create(MigrationSchema).parse(migrationsFixture);
 
 		expect(parsed.data[0]?.performed_at).toBeInstanceOf(Date);
 	});
 
 	it('parses a real manifest page and keeps timestamps as strings', () => {
-		const parsed = listResponseSchema(ManifestEntrySchema).parse(manifestFixture);
+		const parsed = ListResponseSchemas.create(ManifestEntrySchema).parse(manifestFixture);
 
 		expect(parsed.data[0]?.image_updated_at).toBeString();
 		expect(parsed.data[0]?.created_at).toBeNull();
 	});
 
 	it('parses a real search page', () => {
-		const parsed = listResponseSchema(CardSchema).parse(searchFixture);
+		const parsed = ListResponseSchemas.create(CardSchema).parse(searchFixture);
 
 		expect(parsed.data[0]?.released_at).toBeInstanceOf(Date);
 	});
 
 	it('parses a real collection answer with not_found identifiers', () => {
-		const parsed = listResponseWithNotFoundSchema(CardSchema, CardIdentifierSchema).parse(collectionFixture);
+		const parsed = ListResponseSchemas.createWithNotFound(CardSchema, CardIdentifierSchema).parse(
+			collectionFixture
+		);
 
 		expect(parsed.not_found?.[0]).toEqual({ id: '94c70f23-0ca9-425e-a53a-111111111111' });
 	});
@@ -119,9 +120,9 @@ describe('recorded payload schemas', () => {
 	});
 
 	it('rejects an unknown field on a list envelope', () => {
-		expect(listResponseSchema(RulingSchema).safeParse({ ...rulingsFixture, mystery_field: true }).success).toBe(
-			false
-		);
+		expect(
+			ListResponseSchemas.create(RulingSchema).safeParse({ ...rulingsFixture, mystery_field: true }).success
+		).toBe(false);
 	});
 
 	it('rejects an unknown field inside a list item', () => {
@@ -129,7 +130,7 @@ describe('recorded payload schemas', () => {
 		const [first] = page.data;
 		const tampered = { ...searchFixture, data: [{ ...first, mystery_field: true }] };
 
-		expect(listResponseSchema(CardSchema).safeParse(tampered).success).toBe(false);
+		expect(ListResponseSchemas.create(CardSchema).safeParse(tampered).success).toBe(false);
 	});
 
 	it('rejects a card whose enum value is unknown', () => {
