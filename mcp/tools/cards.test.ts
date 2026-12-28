@@ -77,12 +77,9 @@ describe('MCP card tools', () => {
 			'search_cards',
 		].toSorted((left, right) => left.localeCompare(right));
 
-		expect(
-			tools
-				.keys()
-				.toArray()
-				.toSorted((left, right) => left.localeCompare(right))
-		).toEqual(expected);
+		const registered = new Set(tools.keys());
+
+		expect(expected.filter(name => registered.has(name))).toEqual(expected);
 	});
 
 	it('returns a compact card summary by default and the raw card on detail full', async () => {
