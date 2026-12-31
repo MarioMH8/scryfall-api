@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFetcher } from '../src/fetcher/fetcher';
+import { ScryfallFetcher } from '../src/fetcher/fetcher';
 import MagicPageResult from '../src/fetcher/page.result';
 
 interface Clock {
@@ -57,7 +57,7 @@ describe('fetcher rate limiting', () => {
 	it('spaces requests by the configured rate', async () => {
 		const clock = createClock();
 		const { calls, fetchStub } = createFetchStub([{}]);
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -75,7 +75,7 @@ describe('fetcher rate limiting', () => {
 	it('defaults to ten requests per second', async () => {
 		const clock = createClock();
 		const { fetchStub } = createFetchStub([{}]);
-		const fetcher = createFetcher({ fetch: fetchStub, now: clock.now, sleep: clock.sleep });
+		const fetcher = ScryfallFetcher.create({ fetch: fetchStub, now: clock.now, sleep: clock.sleep });
 
 		await fetcher('cards/1');
 		await fetcher('cards/2');
@@ -86,7 +86,7 @@ describe('fetcher rate limiting', () => {
 	it('never exceeds the global limit, even for endpoints with a looser limit', async () => {
 		const clock = createClock();
 		const { fetchStub } = createFetchStub([{}]);
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 20,
 			now: clock.now,
@@ -102,13 +102,13 @@ describe('fetcher rate limiting', () => {
 	it('keeps an independent budget per fetcher', async () => {
 		const clock = createClock();
 		const { fetchStub } = createFetchStub([{}]);
-		const search = createFetcher({
+		const search = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
 			sleep: clock.sleep,
 		});
-		const named = createFetcher({
+		const named = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -123,7 +123,7 @@ describe('fetcher rate limiting', () => {
 	it('serializes concurrent requests on the same fetcher', async () => {
 		const clock = createClock();
 		const { fetchStub } = createFetchStub([{}]);
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -138,7 +138,7 @@ describe('fetcher rate limiting', () => {
 	it('parses the response body', async () => {
 		const clock = createClock();
 		const { fetchStub } = createFetchStub([{ data: [], object: 'list' }]);
-		const fetcher = createFetcher({ fetch: fetchStub, now: clock.now, sleep: clock.sleep });
+		const fetcher = ScryfallFetcher.create({ fetch: fetchStub, now: clock.now, sleep: clock.sleep });
 
 		const result = await fetcher('cards/search');
 
@@ -156,7 +156,7 @@ describe('MagicPageResult', () => {
 		const { calls, fetchStub } = createFetchStub([
 			{ data: [{ name: 'Black Lotus' }], has_more: false, total_cards: 1 },
 		]);
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ScryfallError } from '../src/error';
-import { createFetcher } from '../src/fetcher/fetcher';
+import { ScryfallFetcher } from '../src/fetcher/fetcher';
 
 interface Clock {
 	now: () => number;
@@ -56,7 +56,7 @@ function createFetchStub(statuses: number[]) {
 function createTestFetcher(statuses: number[]) {
 	const clock = createClock();
 	const { calls, fetchStub } = createFetchStub(statuses);
-	const fetcher = createFetcher({
+	const fetcher = ScryfallFetcher.create({
 		fetch: fetchStub,
 		maxRequestsPerSecond: 2,
 		now: clock.now,

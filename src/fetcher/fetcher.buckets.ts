@@ -27,12 +27,12 @@ class ScryfallFetcherBuckets {
 		});
 
 		return {
-			collection: fetcher.create(bucketLimits.collection),
-			global: fetcher.create(bucketLimits.global),
-			manifest: fetcher.create(bucketLimits.manifest),
-			named: fetcher.create(bucketLimits.named),
-			random: fetcher.create(bucketLimits.random),
-			search: fetcher.create(bucketLimits.search),
+			collection: fetcher.createBucket(bucketLimits.collection),
+			global: fetcher.createBucket(bucketLimits.global),
+			manifest: fetcher.createBucket(bucketLimits.manifest),
+			named: fetcher.createBucket(bucketLimits.named),
+			random: fetcher.createBucket(bucketLimits.random),
+			search: fetcher.createBucket(bucketLimits.search),
 		};
 	}
 }

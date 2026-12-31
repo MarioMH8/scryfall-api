@@ -1,10 +1,10 @@
 import { ScryfallError } from '../error';
 import type { TOrArrayOfT } from '../types';
-import createDebounceFetcher from './debounce.fetcher';
+import DebounceFetcher from './debounce.fetcher';
 import type { FetcherParams as FetcherParameters } from './fetcher.parameters';
 import type { FetcherType } from './fetcher.type';
-import createRetryFetcher from './retry.fetcher';
-import { getUserAgent } from './user-agent';
+import RetryFetcher from './retry.fetcher';
+import { UserAgent } from './user-agent';
 
 const scryfallEndpoint = 'https://api.scryfall.com';
 
@@ -12,14 +12,6 @@ const scryfallEndpoint = 'https://api.scryfall.com';
 const defaultRequestsPerSecond = 10;
 
 const DATE_REGEXP = /^\d{4}-\d{2}-\d{2}?$/;
-
-const dateParser = (_key: string, value: unknown) => {
-	if (typeof value === 'string' && DATE_REGEXP.test(value)) {
-		return new Date(value);
-	}
-
-	return value;
-};
 
 type TFetcher = <TData>(
 	apiPath: TOrArrayOfT<number | string | undefined>,
@@ -61,21 +53,39 @@ class ScryfallFetcher {
 		const baseFetch: FetcherType =
 			fetchFunction ??
 			(((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init)) as unknown as FetcherType);
-		const globallyLimitedFetch = createDebounceFetcher(baseFetch, {
+		const globallyLimitedFetch = DebounceFetcher.create(baseFetch, {
 			maxRequestsPerSecond: globalRequestsPerSecond,
 			now,
 			sleep,
 		});
-		this.retryingFetch = createRetryFetcher(globallyLimitedFetch);
+		this.retryingFetch = RetryFetcher.create(globallyLimitedFetch);
 	}
 
-	create(maxRequestsPerSecond?: number): TFetcher {
+	static create(options: CreateFetcherOptions = {}): TFetcher {
+		const { maxRequestsPerSecond, ...fetcherOptions } = options;
+
+		return new ScryfallFetcher(fetcherOptions).createBucket(maxRequestsPerSecond);
+	}
+
+	private static parseDate(value: unknown): unknown {
+		if (typeof value === 'string' && DATE_REGEXP.test(value)) {
+			return new Date(value);
+		}
+
+		return value;
+	}
+
+	private static parseJson(content: string): unknown {
+		return JSON.parse(content, (_key: string, value: unknown) => this.parseDate(value));
+	}
+
+	createBucket(maxRequestsPerSecond?: number): TFetcher {
 		const { globalRequestsPerSecond = defaultRequestsPerSecond, now, sleep, userAgent } = this.options;
 		const limit = maxRequestsPerSecond ?? globalRequestsPerSecond;
 		const simpleFetcher =
 			limit === globalRequestsPerSecond
 				? this.retryingFetch
-				: createDebounceFetcher(this.retryingFetch, { maxRequestsPerSecond: limit, now, sleep });
+				: DebounceFetcher.create(this.retryingFetch, { maxRequestsPerSecond: limit, now, sleep });
 
 		return async function fetcher<TData>(
 			apiPath: TOrArrayOfT<number | string | undefined>,
@@ -99,10 +109,10 @@ class ScryfallFetcher {
 			}
 
 			try {
-				// Resolved per request so a global setUserAgent also reaches fetchers created earlier
+				// Resolved per request so a global UserAgent.set also reaches fetchers created earlier
 				const headers: Record<string, string> = {
 					Accept: 'application/json',
-					'User-Agent': userAgent ?? getUserAgent(),
+					'User-Agent': userAgent ?? UserAgent.get(),
 				};
 				const init: RequestInit = {
 					headers,
@@ -116,7 +126,7 @@ class ScryfallFetcher {
 
 				const content = await response.text();
 
-				return JSON.parse(content, dateParser) as TData;
+				return ScryfallFetcher.parseJson(content) as TData;
 			} catch (error) {
 				if (error instanceof ScryfallError) {
 					if (error.warnings) {
@@ -132,14 +142,7 @@ class ScryfallFetcher {
 	}
 }
 
-// Kept as a callable export for the pre-instance public API.
-const createFetcher = (options: CreateFetcherOptions = {}): TFetcher => {
-	const { maxRequestsPerSecond, ...fetcherOptions } = options;
+const fetcher = ScryfallFetcher.create();
 
-	return new ScryfallFetcher(fetcherOptions).create(maxRequestsPerSecond);
-};
-
-const fetcher = createFetcher();
-
-export { createFetcher, type CreateFetcherOptions, type FetcherOptions, ScryfallFetcher, type TFetcher };
+export { type CreateFetcherOptions, type FetcherOptions, ScryfallFetcher, type TFetcher };
 export default fetcher;

@@ -32,7 +32,7 @@ interface ScryfallApiOptions {
 	sleep?: (milliseconds: number) => Promise<void>;
 	/**
 	 * User-Agent sent with every request of this instance. Takes precedence over
-	 * the process-wide `setUserAgent()` value.
+	 * the process-wide `UserAgent.set()` value.
 	 */
 	userAgent?: string;
 }
