@@ -1,6 +1,6 @@
 {
 	"name": "scryfall-api",
-	"version": "6.0.0",
+	"version": "7.0.0",
 	"description": "A Javascript library for https://scryfall.com/docs/api written in Typescript.",
 	"keywords": [
 		"magic",
