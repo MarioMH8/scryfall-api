@@ -1,13 +1,15 @@
 import { beforeAll, describe, expect, it } from 'bun:test';
 
-import { Migrations } from '../src';
+import ScryfallApi from '../src';
+
+const api = new ScryfallApi();
 
 describe('scryfall-api', () => {
 	describe('Migrations', () => {
-		let page: Awaited<ReturnType<typeof Migrations.all>>;
+		let page: Awaited<ReturnType<typeof api.migrations.all>>;
 
 		beforeAll(async () => {
-			page = await Migrations.all();
+			page = await api.migrations.all();
 		});
 
 		it('all', () => {
@@ -17,7 +19,7 @@ describe('scryfall-api', () => {
 
 		it('by id', async () => {
 			const id = page.data[0]?.id ?? '';
-			const migration = await Migrations.byId(id);
+			const migration = await api.migrations.byId(id);
 			expect(migration?.id).toBe(id);
 			expect(migration?.performed_at).toBeInstanceOf(Date);
 		});
