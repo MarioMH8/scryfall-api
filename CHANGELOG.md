@@ -1,5 +1,16 @@
 # scryfall-api
 
+## 7.0.0
+
+### Major Changes
+
+- 51eba48: Add an instantiable `ScryfallApi` that takes an injected transport (`fetcher`), per-instance rate-limit budgets and User-Agent options, and route every endpoint through a typed response reader. The existing named exports (`Cards`, `Sets`, `Rulings`, `Symbology`, `Catalogs`, `BulkDataApi`, `Migrations`) keep working on the shared default instance. Prepare the contract map and reader seam used by the upcoming `scryfall-api/strict` entrypoint.
+
+### Minor Changes
+
+- 9b072cb: Add the embedded stdio MCP server (`scryfall-api-mcp`), which exposes the Scryfall API as MCP tools over the optional `@modelcontextprotocol/server` peer dependency.
+- a97fe15: Add `scryfall-api/strict`, an entrypoint that parses every response with a zod schema and rejects unknown fields. `zod` is an optional peer dependency; the default entrypoint keeps zero runtime dependencies.
+
 ## 6.0.0
 
 ### Major Changes

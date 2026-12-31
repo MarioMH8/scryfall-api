@@ -1,0 +1,26 @@
+{
+	"object": "catalog",
+	"uri": "https://api.scryfall.com/catalog/card-types",
+	"total_values": 19,
+	"data": [
+		"Artifact",
+		"Battle",
+		"Boss",
+		"Conspiracy",
+		"Creature",
+		"Dungeon",
+		"Emblem",
+		"Enchantment",
+		"Event",
+		"Hero",
+		"Instant",
+		"Kindred",
+		"Land",
+		"Phenomenon",
+		"Plane",
+		"Planeswalker",
+		"Scheme",
+		"Sorcery",
+		"Vanguard"
+	]
+}

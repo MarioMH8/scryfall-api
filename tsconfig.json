@@ -2,5 +2,6 @@
 	"extends": "@hexadrop/tsconfig",
 	"compilerOptions": {
 		"types": ["bun"]
-	}
+	},
+	"exclude": ["dist", "**/dist", "**/dist/**", "node_modules", "**/node_modules"]
 }
