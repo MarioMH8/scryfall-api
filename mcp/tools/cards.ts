@@ -10,7 +10,6 @@ import ToolRegistrar from './register';
 import projectionFields from './schemas';
 
 const idField = z.string().trim().min(1).describe('Scryfall card id (UUID).');
-const numericIdField = (label: string) => z.number().int().describe(`${label} id.`);
 const codeField = z.string().trim().min(1).describe('Set code, for example lea.');
 const collectorNumberField = z
 	.union([z.number(), z.string().trim().min(1)])
@@ -26,7 +25,6 @@ const cardIdentifierSchema = z.union([
 ]);
 
 const cardProjectionSchema = z.object({ ...projectionFields, id: idField });
-const numericCardProjectionSchema = (label: string) => z.object({ ...projectionFields, id: numericIdField(label) });
 const nameSchema = z.object({
 	...projectionFields,
 	fuzzy: z.boolean().optional().describe('Use fuzzy name matching instead of exact matching.'),
@@ -103,7 +101,7 @@ class CardTools {
 			description: 'Get a Scryfall card by its Magic Arena id.',
 			handler: async (input: ProjectionOptions & { id: number }) =>
 				Projections.projectCard(await api.cards.byArenaId(input.id), input),
-			inputSchema: numericCardProjectionSchema('Arena'),
+			inputSchema: this.numericCardProjectionSchema('Arena'),
 			name: 'get_card_by_arena_id',
 		});
 
@@ -112,7 +110,7 @@ class CardTools {
 			description: 'Get a Scryfall card by its Cardmarket id.',
 			handler: async (input: ProjectionOptions & { id: number }) =>
 				Projections.projectCard(await api.cards.byCardmarketId(input.id), input),
-			inputSchema: numericCardProjectionSchema('Cardmarket'),
+			inputSchema: this.numericCardProjectionSchema('Cardmarket'),
 			name: 'get_card_by_cardmarket_id',
 		});
 
@@ -121,7 +119,7 @@ class CardTools {
 			description: 'Get a Scryfall card by its Magic Online (MTGO) id.',
 			handler: async (input: ProjectionOptions & { id: number }) =>
 				Projections.projectCard(await api.cards.byMtgoId(input.id), input),
-			inputSchema: numericCardProjectionSchema('MTGO'),
+			inputSchema: this.numericCardProjectionSchema('MTGO'),
 			name: 'get_card_by_mtgo_id',
 		});
 
@@ -130,7 +128,7 @@ class CardTools {
 			description: 'Get a Scryfall card by its Multiverse id.',
 			handler: async (input: ProjectionOptions & { id: number }) =>
 				Projections.projectCard(await api.cards.byMultiverseId(input.id), input),
-			inputSchema: numericCardProjectionSchema('Multiverse'),
+			inputSchema: this.numericCardProjectionSchema('Multiverse'),
 			name: 'get_card_by_multiverse_id',
 		});
 
@@ -139,7 +137,7 @@ class CardTools {
 			description: 'Get a Scryfall card by its TCGplayer id.',
 			handler: async (input: ProjectionOptions & { id: number }) =>
 				Projections.projectCard(await api.cards.byTcgPlayerId(input.id), input),
-			inputSchema: numericCardProjectionSchema('TCGplayer'),
+			inputSchema: this.numericCardProjectionSchema('TCGplayer'),
 			name: 'get_card_by_tcgplayer_id',
 		});
 
@@ -284,6 +282,14 @@ class CardTools {
 			inputSchema: z.object({ name: z.string().trim().min(1).describe('Partial card name.') }),
 			name: 'autocomplete_card_name',
 		});
+	}
+
+	private static numericCardProjectionSchema(label: string) {
+		return z.object({ ...projectionFields, id: this.numericIdField(label) });
+	}
+
+	private static numericIdField(label: string) {
+		return z.number().int().describe(`${label} id.`);
 	}
 }
 

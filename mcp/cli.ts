@@ -33,10 +33,10 @@ class McpCli {
 		return 0;
 	}
 
-	static readonly writeError = (error: unknown): void => {
+	static writeError(error: unknown): void {
 		const message = error instanceof Error ? error.message : String(error);
 		process.stderr.write(`${message}\n`);
-	};
+	}
 }
 
 try {

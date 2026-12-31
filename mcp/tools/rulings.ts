@@ -9,7 +9,6 @@ const codeField = z.string().trim().min(1).describe('Set code, for example lea.'
 const collectorNumberField = z
 	.union([z.number(), z.string().trim().min(1)])
 	.describe('Collector number inside the set.');
-const numericIdField = (label: string) => z.number().int().describe(`${label} id.`);
 
 class RulingTools {
 	static register(server: McpServer, api: ScryfallApi): void {
@@ -25,7 +24,7 @@ class RulingTools {
 			annotations: { readOnlyHint: true },
 			description: 'List the rulings of a card by its Magic Arena id.',
 			handler: async (input: { id: number }) => await api.rulings.byArenaId(input.id),
-			inputSchema: z.object({ id: numericIdField('Arena') }),
+			inputSchema: z.object({ id: this.numericIdField('Arena') }),
 			name: 'get_rulings_by_arena_id',
 		});
 
@@ -33,7 +32,7 @@ class RulingTools {
 			annotations: { readOnlyHint: true },
 			description: 'List the rulings of a card by its Magic Online (MTGO) id.',
 			handler: async (input: { id: number }) => await api.rulings.byMtgoId(input.id),
-			inputSchema: z.object({ id: numericIdField('MTGO') }),
+			inputSchema: z.object({ id: this.numericIdField('MTGO') }),
 			name: 'get_rulings_by_mtgo_id',
 		});
 
@@ -41,7 +40,7 @@ class RulingTools {
 			annotations: { readOnlyHint: true },
 			description: 'List the rulings of a card by its Multiverse id.',
 			handler: async (input: { id: number }) => await api.rulings.byMultiverseId(input.id),
-			inputSchema: z.object({ id: numericIdField('Multiverse') }),
+			inputSchema: z.object({ id: this.numericIdField('Multiverse') }),
 			name: 'get_rulings_by_multiverse_id',
 		});
 
@@ -53,6 +52,10 @@ class RulingTools {
 			inputSchema: z.object({ collectorNumber: collectorNumberField, set: codeField }),
 			name: 'get_rulings_by_set',
 		});
+	}
+
+	private static numericIdField(label: string) {
+		return z.number().int().describe(`${label} id.`);
 	}
 }
 

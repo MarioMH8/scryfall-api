@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type ScryfallApi from '../../src';
 import { UnknownScryfallError } from '../../src/error';
 import type { CapturedTool } from '../test-support';
-import { captureTools, payloadOf, textOf } from '../test-support';
+import McpTestSupport from '../test-support';
 
 interface Call {
 	args: unknown[];
@@ -48,9 +48,11 @@ describe('MCP set tools', () => {
 				byTcgPlayerId: () => Promise.resolve({ code: 'lea' }),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
-		expect(payloadOf<{ code: string }[]>(await requireTool(tools, 'list_sets').invoke({}))).toHaveLength(1);
+		expect(
+			McpTestSupport.payloadOf<{ code: string }[]>(await requireTool(tools, 'list_sets').invoke({}))
+		).toHaveLength(1);
 		await requireTool(tools, 'get_set_by_code').invoke({ code: 'lea' });
 		await requireTool(tools, 'get_set_by_id').invoke({ id: 'set-id' });
 		await requireTool(tools, 'get_set_by_tcgplayer_id').invoke({ id: 55_000 });
@@ -75,7 +77,7 @@ describe('MCP ruling tools', () => {
 				bySet: () => Promise.resolve([]),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'get_rulings_by_card_id').invoke({ id: 'card-id' });
 		await requireTool(tools, 'get_rulings_by_arena_id').invoke({ id: 67_330 });
@@ -101,10 +103,14 @@ describe('MCP symbology tools', () => {
 				parseMana: () => Promise.resolve({ cmc: 2 }),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
-		expect(payloadOf<{ symbol: string }[]>(await requireTool(tools, 'list_symbology').invoke({}))).toHaveLength(1);
-		const cost = payloadOf<{ cmc: number }>(await requireTool(tools, 'parse_mana_cost').invoke({ mana: '{1}{U}' }));
+		expect(
+			McpTestSupport.payloadOf<{ symbol: string }[]>(await requireTool(tools, 'list_symbology').invoke({}))
+		).toHaveLength(1);
+		const cost = McpTestSupport.payloadOf<{ cmc: number }>(
+			await requireTool(tools, 'parse_mana_cost').invoke({ mana: '{1}{U}' })
+		);
 		expect(cost.cmc).toBe(2);
 
 		expect(calls).toEqual([
@@ -139,7 +145,7 @@ describe('MCP catalog tools', () => {
 				wordBank: () => Promise.resolve([]),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		const nonCatalogTools = new Set(['list_bulk_data', 'list_migrations', 'list_sets', 'list_symbology']);
 		const catalogTools = tools
@@ -148,12 +154,12 @@ describe('MCP catalog tools', () => {
 			.toArray();
 		expect(catalogTools).toHaveLength(19);
 
-		const filtered = payloadOf<{ returned: number; total: number; values: string[] }>(
+		const filtered = McpTestSupport.payloadOf<{ returned: number; total: number; values: string[] }>(
 			await requireTool(tools, 'list_card_names').invoke({ filter: 'LIGHTNING', limit: 1 })
 		);
 		expect(filtered).toEqual({ returned: 1, total: 2, values: ['Lightning Bolt'] });
 
-		const all = payloadOf<{ returned: number; values: string[] }>(
+		const all = McpTestSupport.payloadOf<{ returned: number; values: string[] }>(
 			await requireTool(tools, 'list_card_names').invoke({})
 		);
 		expect(all.values).toHaveLength(3);
@@ -172,7 +178,7 @@ describe('MCP bulk data and migration tools', () => {
 				byType: () => Promise.resolve({ type: 'oracle_cards' }),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'list_bulk_data').invoke({});
 		await requireTool(tools, 'get_bulk_data_by_id').invoke({ id: 'bulk-id' });
@@ -192,7 +198,7 @@ describe('MCP bulk data and migration tools', () => {
 				byId: () => Promise.resolve({ id: 'migration-id' }),
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'list_migrations').invoke({});
 		await requireTool(tools, 'list_migrations').invoke({ page: 2 });
@@ -215,9 +221,9 @@ describe('MCP tool errors', () => {
 				},
 			},
 		});
-		const result = await requireTool(captureTools(api), 'get_set_by_code').invoke({ code: 'lea' });
+		const result = await requireTool(McpTestSupport.captureTools(api), 'get_set_by_code').invoke({ code: 'lea' });
 
 		expect(result.isError).toBe(true);
-		expect(textOf(result)).toContain('No set answered.');
+		expect(McpTestSupport.textOf(result)).toContain('No set answered.');
 	});
 });

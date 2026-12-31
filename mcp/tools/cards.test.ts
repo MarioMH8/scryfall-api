@@ -4,7 +4,7 @@ import type ScryfallApi from '../../src';
 import type { Card } from '../../src';
 import { InvalidScryfallArgumentError, ScryfallError } from '../../src/error';
 import type { CapturedTool } from '../test-support';
-import { captureTools, payloadOf, textOf } from '../test-support';
+import McpTestSupport from '../test-support';
 
 interface Call {
 	args: unknown[];
@@ -59,7 +59,7 @@ function requireTool(tools: Map<string, CapturedTool>, name: string): CapturedTo
 describe('MCP card tools', () => {
 	it('registers one tool per card method', () => {
 		const { api } = createStub({});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		const expected = [
 			'autocomplete_card_name',
@@ -84,18 +84,22 @@ describe('MCP card tools', () => {
 
 	it('returns a compact card summary by default and the raw card on detail full', async () => {
 		const { api, calls } = createStub({ byId: () => Promise.resolve(card) });
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 		const cardTool = requireTool(tools, 'get_card_by_id');
 
-		const summary = payloadOf<Record<string, unknown>>(await cardTool.invoke({ id: 'card-id' }));
+		const summary = McpTestSupport.payloadOf<Record<string, unknown>>(await cardTool.invoke({ id: 'card-id' }));
 		expect(summary['name']).toBe('Blood Scrivener');
 		expect(summary['uri']).toBeUndefined();
 		expect(calls[0]?.args).toEqual(['card-id']);
 
-		const full = payloadOf<Record<string, unknown>>(await cardTool.invoke({ detail: 'full', id: 'card-id' }));
+		const full = McpTestSupport.payloadOf<Record<string, unknown>>(
+			await cardTool.invoke({ detail: 'full', id: 'card-id' })
+		);
 		expect(full['uri']).toBe('https://api.scryfall.com/cards/card-id');
 
-		const picked = payloadOf<Record<string, unknown>>(await cardTool.invoke({ fields: ['name'], id: 'card-id' }));
+		const picked = McpTestSupport.payloadOf<Record<string, unknown>>(
+			await cardTool.invoke({ fields: ['name'], id: 'card-id' })
+		);
 		expect(picked).toEqual({ name: 'Blood Scrivener' });
 	});
 
@@ -107,7 +111,7 @@ describe('MCP card tools', () => {
 			byMultiverseId: () => Promise.resolve(card),
 			byTcgPlayerId: () => Promise.resolve(card),
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'get_card_by_arena_id').invoke({ id: 67_330 });
 		await requireTool(tools, 'get_card_by_cardmarket_id').invoke({ id: 379_041 });
@@ -126,7 +130,7 @@ describe('MCP card tools', () => {
 
 	it('maps the by-name tool over the two overloads', async () => {
 		const { api, calls } = createStub({ byName: () => Promise.resolve(card) });
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'get_card_by_name').invoke({ fuzzy: true, name: 'Blood Scrivener', set: 'dgm' });
 		await requireTool(tools, 'get_card_by_name').invoke({ name: 'Blood Scrivener' });
@@ -139,7 +143,7 @@ describe('MCP card tools', () => {
 
 	it('maps the by-set tool with the optional language', async () => {
 		const { api, calls } = createStub({ bySet: () => Promise.resolve(card) });
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		await requireTool(tools, 'get_card_by_set').invoke({ collectorNumber: 1, lang: 'ja', set: 'dom' });
 
@@ -148,7 +152,7 @@ describe('MCP card tools', () => {
 
 	it('spreads collection identifiers and projects the cards', async () => {
 		const { api, calls } = createStub({ collection: () => Promise.resolve([card, card]) });
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		const result = await requireTool(tools, 'get_cards_collection').invoke({
 			identifiers: [{ id: 'one' }, { multiverse_id: 2 }],
@@ -156,7 +160,7 @@ describe('MCP card tools', () => {
 
 		expect(calls[0]?.method).toBe('collection');
 		expect(calls[0]?.args).toEqual([{ id: 'one' }, { multiverse_id: 2 }]);
-		const payload = payloadOf<{ name: string }[]>(result);
+		const payload = McpTestSupport.payloadOf<{ name: string }[]>(result);
 		expect(payload).toHaveLength(2);
 		expect(payload[0]?.name).toBe('Blood Scrivener');
 	});
@@ -166,16 +170,16 @@ describe('MCP card tools', () => {
 		const { api, calls } = createStub({
 			manifest: () => Promise.resolve({ data: entries, has_more: true, next_page: 'next', total_cards: 15_000 }),
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
-		const defaultPage = payloadOf<{ data: unknown[]; returned: number }>(
+		const defaultPage = McpTestSupport.payloadOf<{ data: unknown[]; returned: number }>(
 			await requireTool(tools, 'get_card_manifest').invoke({})
 		);
 		expect(defaultPage.returned).toBe(20);
 		expect(defaultPage.data).toHaveLength(20);
 		expect(calls[0]?.args).toEqual([{}]);
 
-		const small = payloadOf<{ data: unknown[]; returned: number }>(
+		const small = McpTestSupport.payloadOf<{ data: unknown[]; returned: number }>(
 			await requireTool(tools, 'get_card_manifest').invoke({ lang: 'ja', limit: 5, order: 'released', page: 2 })
 		);
 		expect(small.returned).toBe(5);
@@ -197,15 +201,15 @@ describe('MCP card tools', () => {
 				return page;
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
-		const onePage = payloadOf<{ data: unknown[]; returned: number }>(
+		const onePage = McpTestSupport.payloadOf<{ data: unknown[]; returned: number }>(
 			await requireTool(tools, 'search_cards').invoke({ query: 'set:lea name:lotus' })
 		);
 		expect(onePage.returned).toBe(1);
 		expect(calls[0]).toEqual(['set:lea name:lotus', {}]);
 
-		const limited = payloadOf<{ returned: number }>(
+		const limited = McpTestSupport.payloadOf<{ returned: number }>(
 			await requireTool(tools, 'search_cards').invoke({
 				includeExtras: true,
 				limit: 3,
@@ -223,12 +227,14 @@ describe('MCP card tools', () => {
 			autoCompleteName: () => Promise.resolve(['Blood Scrivener']),
 			random: () => Promise.resolve(card),
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
-		const random = payloadOf<{ name: string }>(await requireTool(tools, 'get_random_card').invoke({}));
+		const random = McpTestSupport.payloadOf<{ name: string }>(
+			await requireTool(tools, 'get_random_card').invoke({})
+		);
 		expect(random.name).toBe('Blood Scrivener');
 
-		const names = payloadOf<string[]>(
+		const names = McpTestSupport.payloadOf<string[]>(
 			await requireTool(tools, 'autocomplete_card_name').invoke({ name: 'bloodsc' })
 		);
 		expect(names).toEqual(['Blood Scrivener']);
@@ -244,20 +250,22 @@ describe('MCP card tools', () => {
 				throw new ScryfallError('internal_error', 'Boom.', 500, 'api', undefined);
 			},
 		});
-		const tools = captureTools(api);
+		const tools = McpTestSupport.captureTools(api);
 
 		const error = await requireTool(tools, 'get_card_by_id').invoke({ id: 'card-id' });
 		expect(error.isError).toBe(true);
-		expect(textOf(error)).toContain('status 500');
-		expect(textOf(error)).toContain('internal_error');
+		expect(McpTestSupport.textOf(error)).toContain('status 500');
+		expect(McpTestSupport.textOf(error)).toContain('internal_error');
 
 		const { api: invalidApi } = createStub({
 			byId: () => {
 				throw new InvalidScryfallArgumentError('id must be defined');
 			},
 		});
-		const invalidError = await requireTool(captureTools(invalidApi), 'get_card_by_id').invoke({ id: 'card-id' });
+		const invalidError = await requireTool(McpTestSupport.captureTools(invalidApi), 'get_card_by_id').invoke({
+			id: 'card-id',
+		});
 		expect(invalidError.isError).toBe(true);
-		expect(textOf(invalidError)).toContain('Invalid argument: id must be defined');
+		expect(McpTestSupport.textOf(invalidError)).toContain('Invalid argument: id must be defined');
 	});
 });
