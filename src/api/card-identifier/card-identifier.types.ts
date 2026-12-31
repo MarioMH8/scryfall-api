@@ -16,7 +16,7 @@ interface CardIdentifierMultiverseId {
 
 interface CardIdentifierNameSet {
 	name: string;
-	set?: string;
+	set?: string | undefined;
 }
 
 interface CardIdentifierOracleId {

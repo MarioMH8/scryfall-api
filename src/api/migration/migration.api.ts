@@ -11,6 +11,7 @@ const emptyPage: ListResponse<Migration> = {
 	data: [],
 	has_more: false,
 	next_page: undefined,
+	object: 'list',
 	total_cards: undefined,
 	warnings: undefined,
 };

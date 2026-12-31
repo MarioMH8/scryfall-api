@@ -263,6 +263,7 @@ describe('ScryfallApi wiring', () => {
 			data: [],
 			has_more: false,
 			next_page: undefined,
+			object: 'list',
 			total_cards: undefined,
 			warnings: undefined,
 		} as unknown as ListResponse<Migration>);

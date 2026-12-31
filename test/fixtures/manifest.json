@@ -1,0 +1,19 @@
+{
+	"object": "list",
+	"total_cards": 120323,
+	"has_more": true,
+	"next_page": "https://api.scryfall.com/cards/manifest?order=released&page=2",
+	"data": [
+		{
+			"id": "920f2fd1-0abb-452d-9281-fdfb878cddfe",
+			"oracle_id": "0c23fefe-9891-4dd8-9bb1-eebdb3274e31",
+			"name": "Bloom Tender",
+			"set_code": "pf27",
+			"collector_number": "2",
+			"lang": "ja",
+			"created_at": null,
+			"data_updated_at": null,
+			"image_updated_at": "2026-12-14T15:23:57Z"
+		}
+	]
+}

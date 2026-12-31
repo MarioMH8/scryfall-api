@@ -14,7 +14,7 @@ interface ManaCost {
 
 interface Symbology {
 	appears_in_mana_costs: boolean;
-	cmc: number;
+	cmc: null | number;
 	colors: Color[];
 	english: string;
 	funny: boolean;

@@ -1,0 +1,20 @@
+{
+	"object": "list",
+	"has_more": false,
+	"data": [
+		{
+			"object": "ruling",
+			"oracle_id": "af66da4b-2f36-4dd2-a5c6-18e6023c5aba",
+			"source": "wotc",
+			"published_at": "2013-04-15",
+			"comment": "Any time you are instructed to draw more than one card, you draw them one at a time. For example, if you control Blood Scrivener and have no cards in hand and you’re instructed to “draw two cards,” your first card draw is replaced by drawing two cards and losing 1 life, then you’ll draw the second card from the original instruction. In total, you’ll draw three cards and lose 1 life."
+		},
+		{
+			"object": "ruling",
+			"oracle_id": "af66da4b-2f36-4dd2-a5c6-18e6023c5aba",
+			"source": "wotc",
+			"published_at": "2013-04-15",
+			"comment": "Each additional Blood Scrivener you control will effectively add one card and 1 life lost. Say you control two Blood Scriveners and would draw a card while you have no cards in hand. The effect of one Blood Scrivener will replace the event “draw a card” with “draw two cards and lose 1 life.” The effect of the other Blood Scrivener will replace the drawing of the first of those two cards with “draw two cards and lose 1 life.” You’ll draw two cards and lose 1 life, then draw another card and lose another 1 life."
+		}
+	]
+}
