@@ -3,12 +3,17 @@ import version from './version';
 const defaultUserAgent = `scryfall-api/${version}`;
 
 // The current User-Agent is process-wide state, shared by every fetcher
-const state = { userAgent: defaultUserAgent };
+class UserAgent {
+	private static current = defaultUserAgent;
 
-const getUserAgent = (): string => state.userAgent;
+	static get(): string {
+		return this.current;
+	}
 
-const setUserAgent = (value: string): void => {
-	state.userAgent = value;
-};
+	static set(value: string): void {
+		this.current = value;
+	}
+}
 
-export { defaultUserAgent, getUserAgent, setUserAgent };
+export { defaultUserAgent, UserAgent };
+export default UserAgent;

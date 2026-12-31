@@ -21,33 +21,40 @@ interface CapturedTool {
  * handlers directly while keeping the real registration wrapper (result and
  * error mapping).
  */
-function captureTools(api: ScryfallApi): Map<string, CapturedTool> {
-	const tools = new Map<string, CapturedTool>();
-	const fakeServer = {
-		registerTool(
-			name: string,
-			config: { description: string; inputSchema: z.ZodType },
-			callback: CapturedTool['invoke']
-		) {
-			tools.set(name, { description: config.description, invoke: callback, name, schema: config.inputSchema });
+class McpTestSupport {
+	static captureTools(api: ScryfallApi): Map<string, CapturedTool> {
+		const tools = new Map<string, CapturedTool>();
+		const fakeServer = {
+			registerTool(
+				name: string,
+				config: { description: string; inputSchema: z.ZodType },
+				callback: CapturedTool['invoke']
+			) {
+				tools.set(name, {
+					description: config.description,
+					invoke: callback,
+					name,
+					schema: config.inputSchema,
+				});
 
-			return {};
-		},
-	} as unknown as McpServer;
+				return {};
+			},
+		} as unknown as McpServer;
 
-	McpTools.register(fakeServer, api);
+		McpTools.register(fakeServer, api);
 
-	return tools;
+		return tools;
+	}
+
+	// eslint-disable-next-line typescript/no-unnecessary-type-parameters -- tests name the parsed payload type
+	static payloadOf<Value>(result: ToolResultLike): Value {
+		return JSON.parse(this.textOf(result)) as Value;
+	}
+
+	static textOf(result: ToolResultLike): string {
+		return result.content?.[0]?.text ?? '';
+	}
 }
 
-function textOf(result: ToolResultLike): string {
-	return result.content?.[0]?.text ?? '';
-}
-
-// eslint-disable-next-line typescript/no-unnecessary-type-parameters -- tests name the parsed payload type
-function payloadOf<Value>(result: ToolResultLike): Value {
-	return JSON.parse(textOf(result)) as Value;
-}
-
-export { captureTools, payloadOf, textOf };
+export default McpTestSupport;
 export type { CapturedTool, ToolResultLike };

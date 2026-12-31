@@ -53,7 +53,7 @@ const api = new StrictScryfallApi();
 Both entrypoints expose the same instance API and constructor options; the
 strict entrypoint exports only the default `StrictScryfallApi` class (plus the
 types and error classes), while the default entrypoint also exports the legacy
-named clients and fetcher helpers. See [Entrypoints](./DOCUMENTATION.md#entrypoints).
+named clients and fetcher classes (`ScryfallFetcher`, `UserAgent`). See [Entrypoints](./DOCUMENTATION.md#entrypoints).
 The strict entrypoint rejects unknown fields in a response, so a field Scryfall
 adds later fails the call; use the default entrypoint if you do not want that.
 

@@ -715,7 +715,7 @@ not what you want, use the default entrypoint. Both entrypoints export the same
 response types, `ScryfallApiOptions` and error classes. Only the default
 entrypoint exports the legacy named clients (`Cards`, `Sets`, `Rulings`,
 `SymbologyApi`, `Catalogs`, `BulkDataApi`, `Migrations`) and the fetcher helpers
-(`createFetcher`, `setUserAgent`, `MagicPageResult`) at runtime; the strict
+(`ScryfallFetcher`, `UserAgent`, `MagicPageResult`) at runtime; the strict
 entrypoint exports only the default `StrictScryfallApi` class besides those
 types and errors.
 
@@ -831,13 +831,13 @@ const api = new ScryfallApi({
   `fetch`. The `cards/named`, `cards/random`, `cards/search` and
   `cards/collection` endpoints keep their own 2/s bucket, and `cards/manifest`
   its 10/min bucket, on top of the global budget.
-- `userAgent` — takes precedence over the process-wide `setUserAgent()` value.
+- `userAgent` — takes precedence over the process-wide `UserAgent.set()` value.
 - `maxRequestsPerSecond` — global request budget per instance (default 10).
 - `now` and `sleep` — clock hooks for the rate limiter, useful in tests.
 
 Two `ScryfallApi` instances do not share budgets. The legacy named exports share
-one default client, so they keep sharing one global budget. `createFetcher` and
-`setUserAgent` remain exported from the default entrypoint.
+one default client, so they keep sharing one global budget. `ScryfallFetcher` and
+`UserAgent` remain exported from the default entrypoint.
 
 ### User-Agent
 
@@ -846,23 +846,23 @@ Scryfall requires every request to identify the application that makes it. The l
 If you ship an application on top of this library, identify it with your own value:
 
 ```ts
-import { setUserAgent } from 'scryfall-api';
+import { UserAgent } from 'scryfall-api';
 
-setUserAgent('MyApp/1.2.3 (+https://example.com)');
+UserAgent.set('MyApp/1.2.3 (+https://example.com)');
 ```
 
-`setUserAgent` applies to every request made afterwards, including the named
+`UserAgent.set` applies to every request made afterwards, including the named
 singleton exports (`Cards`, `Sets`, `Rulings`, `SymbologyApi`, `Catalogs`,
 `BulkDataApi` and `Migrations`) and any `ScryfallApi` instance created without an
 explicit `userAgent` option.
 
-When you build your own fetcher with `createFetcher`, you can also set the value per instance. The instance option
+When you build your own fetcher with `ScryfallFetcher.create`, you can also set the value per instance. The instance option
 takes precedence over the global one:
 
 ```ts
-import { createFetcher } from 'scryfall-api';
+import { ScryfallFetcher } from 'scryfall-api';
 
-const fetcher = createFetcher({ userAgent: 'MyApp/1.2.3 (+https://example.com)' });
+const fetcher = ScryfallFetcher.create({ userAgent: 'MyApp/1.2.3 (+https://example.com)' });
 
 const card = await fetcher('cards/9ea8179a-d3c9-4cdc-a5b5-68cc73279050');
 ```

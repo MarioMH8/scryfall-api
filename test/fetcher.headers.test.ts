@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { createFetcher } from '../src/fetcher/fetcher';
-import { defaultUserAgent, getUserAgent, setUserAgent } from '../src/fetcher/user-agent';
+import { ScryfallFetcher } from '../src/fetcher/fetcher';
+import { defaultUserAgent, UserAgent } from '../src/fetcher/user-agent';
 
 interface Clock {
 	now: () => number;
@@ -37,16 +37,16 @@ function headersOf(init: RequestInit | undefined): Headers {
 }
 
 describe('fetcher headers', () => {
-	const initialUserAgent = getUserAgent();
+	const initialUserAgent = UserAgent.get();
 
 	afterEach(() => {
-		setUserAgent(initialUserAgent);
+		UserAgent.set(initialUserAgent);
 	});
 
 	it('sends an identifying User-Agent and a JSON Accept by default', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -64,7 +64,7 @@ describe('fetcher headers', () => {
 	it('uses the User-Agent configured for the fetcher instance', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -80,14 +80,14 @@ describe('fetcher headers', () => {
 	it('applies a global User-Agent to fetchers created before the change', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
 			sleep: clock.sleep,
 		});
 
-		setUserAgent('Other/2.0');
+		UserAgent.set('Other/2.0');
 		await fetcher('cards/search');
 
 		expect(headersOf(inits[0]).get('user-agent')).toBe('Other/2.0');
@@ -96,7 +96,7 @@ describe('fetcher headers', () => {
 	it('keeps the JSON content type and the User-Agent on POST requests', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -114,7 +114,7 @@ describe('fetcher headers', () => {
 	it('gives the instance User-Agent precedence over the global one', async () => {
 		const clock = createClock();
 		const { fetchStub, inits } = createFetchStub();
-		const fetcher = createFetcher({
+		const fetcher = ScryfallFetcher.create({
 			fetch: fetchStub,
 			maxRequestsPerSecond: 2,
 			now: clock.now,
@@ -122,7 +122,7 @@ describe('fetcher headers', () => {
 			userAgent: 'MyApp/1.2.3',
 		});
 
-		setUserAgent('Other/2.0');
+		UserAgent.set('Other/2.0');
 		await fetcher('cards/search');
 
 		expect(headersOf(inits[0]).get('user-agent')).toBe('MyApp/1.2.3');
