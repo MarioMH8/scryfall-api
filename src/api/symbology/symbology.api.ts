@@ -1,11 +1,13 @@
 import { InvalidScryfallArgumentError } from '../../error';
-import fetcher from '../../fetcher';
-import type { ListResponse } from '../../response';
+import defaultReader from '../../reader/default.reader';
+import type { ResponseReader } from '../../reader/response-reader.type';
 import type { ManaCost, Symbology } from './symbology.types';
 
 class SymbologyApi {
+	constructor(private readonly reader: ResponseReader = defaultReader) {}
+
 	public async all(): Promise<Symbology[]> {
-		const list = await fetcher<ListResponse<Symbology>>('symbology');
+		const list = await this.reader.json('symbologyAll', { path: 'symbology' });
 
 		return list?.data ?? [];
 	}
@@ -15,8 +17,9 @@ class SymbologyApi {
 			throw new InvalidScryfallArgumentError('shorthand must be a string');
 		}
 
-		const cost = await fetcher<ManaCost>('symbology/parse-mana', {
-			cost: shorthand,
+		const cost = await this.reader.json('symbologyParseMana', {
+			parameters: { cost: shorthand },
+			path: 'symbology/parse-mana',
 		});
 
 		return (
@@ -32,6 +35,8 @@ class SymbologyApi {
 		);
 	}
 }
+
 const symbology = new SymbologyApi();
 
+export { SymbologyApi };
 export default symbology;
